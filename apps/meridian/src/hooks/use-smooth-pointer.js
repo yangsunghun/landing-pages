@@ -1,8 +1,19 @@
 import { useEffect, useRef } from 'react'
-import { lerp } from '../lib/motion'
+import { frameLoop, lerp } from '../lib/motion'
+
+export const smoothPointer = { x: 0, y: 0 }
+
+const cssVars = { '--px': '', '--py': '', '--px-smooth': '', '--py-smooth': '' }
+
+function writeVar(name, value) {
+  const next = value.toFixed(3)
+  if (cssVars[name] === next) return
+  cssVars[name] = next
+  document.documentElement.style.setProperty(name, next)
+}
 
 export function useSmoothPointer(enabled = true, amount = 0.08) {
-  const smooth = useRef({ x: 0, y: 0, frame: 0 })
+  const smooth = useRef({ x: 0, y: 0 })
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -13,15 +24,21 @@ export function useSmoothPointer(enabled = true, amount = 0.08) {
     const follow = coarse ? 1 : amount
     const smoothOn = enabled
 
+    const publishSmooth = (x, y) => {
+      smoothPointer.x = x
+      smoothPointer.y = y
+      writeVar('--px-smooth', x)
+      writeVar('--py-smooth', y)
+    }
+
+    let loop = null
     const onMove = (event) => {
       target.x = (event.clientX / window.innerWidth) * 2 - 1
       target.y = (event.clientY / window.innerHeight) * 2 - 1
-      document.documentElement.style.setProperty('--px', target.x.toFixed(3))
-      document.documentElement.style.setProperty('--py', target.y.toFixed(3))
-      if (!smoothOn) {
-        document.documentElement.style.setProperty('--px-smooth', target.x.toFixed(3))
-        document.documentElement.style.setProperty('--py-smooth', target.y.toFixed(3))
-      }
+      writeVar('--px', target.x)
+      writeVar('--py', target.y)
+      if (!smoothOn) publishSmooth(target.x, target.y)
+      else loop?.wake()
     }
 
     window.addEventListener('pointermove', onMove)
@@ -30,19 +47,17 @@ export function useSmoothPointer(enabled = true, amount = 0.08) {
       return () => window.removeEventListener('pointermove', onMove)
     }
 
-    let frame = 0
-    const tick = () => {
+    loop = frameLoop(() => {
       smooth.current.x = lerp(smooth.current.x, target.x, follow)
       smooth.current.y = lerp(smooth.current.y, target.y, follow)
-      document.documentElement.style.setProperty('--px-smooth', smooth.current.x.toFixed(3))
-      document.documentElement.style.setProperty('--py-smooth', smooth.current.y.toFixed(3))
-      frame = requestAnimationFrame(tick)
-    }
+      publishSmooth(smooth.current.x, smooth.current.y)
+      return Math.abs(smooth.current.x - target.x) > 0.0008 || Math.abs(smooth.current.y - target.y) > 0.0008
+    })
+    loop.wake()
 
-    frame = requestAnimationFrame(tick)
     return () => {
       window.removeEventListener('pointermove', onMove)
-      cancelAnimationFrame(frame)
+      loop.stop()
     }
   }, [amount, enabled])
 }

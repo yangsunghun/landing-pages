@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { copy } from '../copy'
-import { clamp01, lerp } from '../lib/motion'
+import { clamp01, frameLoop, lerp } from '../lib/motion'
 
 const BASE_ZOOM = 1.48
 const HOLD_ZOOM = 2.15
@@ -45,10 +45,12 @@ export function SpacesStage({ progress, live = true }) {
 
   const activeIndex = override ?? scrollSlot
   const activeRef = useRef(activeIndex)
+  const wakeRef = useRef(() => {})
   activeRef.current = activeIndex
 
   useEffect(() => {
     pointer.current.seeded = false
+    wakeRef.current()
   }, [activeIndex])
 
   useEffect(() => {
@@ -57,23 +59,22 @@ export function SpacesStage({ progress, live = true }) {
     const coarse = window.matchMedia('(hover: none)').matches
     if (reduced || coarse) return undefined
 
-    let frame = 0
-    let running = true
-
     const onUp = () => {
       pointer.current.holding = false
+      loop.wake()
     }
 
-    const tick = () => {
-      if (!running) return
+    const loop = frameLoop(() => {
       const idx = activeRef.current
       const st = pointer.current
       const host = bladeRefs.current[idx]
+      let tx = st.x
+      let ty = st.y
 
       if (host && st.inside) {
         const rect = host.getBoundingClientRect()
-        const tx = Math.min(rect.width, Math.max(0, st.clientX - rect.left))
-        const ty = Math.min(rect.height, Math.max(0, st.clientY - rect.top))
+        tx = Math.min(rect.width, Math.max(0, st.clientX - rect.left))
+        ty = Math.min(rect.height, Math.max(0, st.clientY - rect.top))
         if (!st.seeded) {
           st.x = tx
           st.y = ty
@@ -109,9 +110,9 @@ export function SpacesStage({ progress, live = true }) {
           clip.style.clipPath = `circle(${r.toFixed(1)}px at ${st.x.toFixed(1)}px ${st.y.toFixed(1)}px)`
         }
         if (zImg) {
-          const tx = st.x * (1 - st.zoom)
-          const ty = st.y * (1 - st.zoom)
-          zImg.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${st.zoom.toFixed(3)})`
+          const imgX = st.x * (1 - st.zoom)
+          const imgY = st.y * (1 - st.zoom)
+          zImg.style.transform = `translate3d(${imgX.toFixed(1)}px, ${imgY.toFixed(1)}px, 0) scale(${st.zoom.toFixed(3)})`
         }
         if (ring) {
           const size = r * 2
@@ -125,18 +126,31 @@ export function SpacesStage({ progress, live = true }) {
         }
       })
 
-      frame = requestAnimationFrame(tick)
+      const positionSettled = !st.inside || (Math.abs(st.x - tx) < 0.5 && Math.abs(st.y - ty) < 0.5)
+      return !(
+        positionSettled &&
+        Math.abs(st.alpha - targetAlpha) < 0.012 &&
+        Math.abs(st.zoom - targetZoom) < 0.004 &&
+        Math.abs(st.radius - targetRadius) < 0.5
+      )
+    })
+
+    const onScroll = () => {
+      if (pointer.current.inside) loop.wake()
     }
 
+    wakeRef.current = () => loop.wake()
     window.addEventListener('pointerup', onUp)
     window.addEventListener('pointercancel', onUp)
-    frame = requestAnimationFrame(tick)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    loop.wake()
 
     return () => {
-      running = false
-      cancelAnimationFrame(frame)
+      wakeRef.current = () => {}
+      loop.stop()
       window.removeEventListener('pointerup', onUp)
       window.removeEventListener('pointercancel', onUp)
+      window.removeEventListener('scroll', onScroll)
     }
   }, [live])
 
@@ -175,6 +189,7 @@ export function SpacesStage({ progress, live = true }) {
                   pointer.current.inside = true
                   pointer.current.seeded = false
                   setOverride(index)
+                  wakeRef.current()
                 }
               }}
               onPointerEnter={(event) => {
@@ -182,17 +197,20 @@ export function SpacesStage({ progress, live = true }) {
                 pointer.current.clientX = event.clientX
                 pointer.current.clientY = event.clientY
                 pointer.current.inside = true
+                wakeRef.current()
               }}
               onPointerMove={(event) => {
                 if (!isActive) return
                 pointer.current.clientX = event.clientX
                 pointer.current.clientY = event.clientY
                 pointer.current.inside = true
+                wakeRef.current()
               }}
               onPointerLeave={() => {
                 if (!isActive) return
                 pointer.current.inside = false
                 pointer.current.holding = false
+                wakeRef.current()
               }}
               onPointerDown={(event) => {
                 if (!isActive || event.button !== 0) return
@@ -200,6 +218,7 @@ export function SpacesStage({ progress, live = true }) {
                 pointer.current.clientY = event.clientY
                 pointer.current.inside = true
                 pointer.current.holding = true
+                wakeRef.current()
               }}
             >
               <div className="spaces-blade__media">

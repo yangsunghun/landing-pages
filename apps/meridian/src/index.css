@@ -888,7 +888,10 @@ a.slot-btn:focus-visible .slot-btn__b {
 .bars i {
   display: block;
   width: 4px;
+  height: 64px;
   background: #e7eef6;
+  transform-origin: center bottom;
+  transform: scaleY(0.2);
 }
 
 .ledger {

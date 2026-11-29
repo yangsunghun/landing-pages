@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { copy } from '../copy'
-import { clamp01, lerp } from '../lib/motion'
+import { clamp01, frameLoop, lerp } from '../lib/motion'
 
 const CARD_W = 320
 const CARD_H = 224
@@ -43,6 +43,7 @@ export function ArchiveStage({ progress, live = true }) {
   })
 
   const activeIndexRef = useRef(activeIndex)
+  const wakeRef = useRef(() => {})
   activeIndexRef.current = activeIndex
 
   useEffect(() => {
@@ -51,65 +52,75 @@ export function ArchiveStage({ progress, live = true }) {
     const coarse = window.matchMedia('(hover: none)').matches
     if (reduced || coarse) return undefined
 
-    let frame = 0
-    let running = true
-
-    const tick = () => {
-      if (!running) return
+    const loop = frameLoop(() => {
       const host = stageRef.current
       const floater = floaterRef.current
-      if (host && floater) {
-        const hostRect = host.getBoundingClientRect()
-        const st = motion.current
-        let tx = hostRect.width * 0.64
-        let ty = hostRect.height * 0.5 - CARD_H * 0.5
+      if (!host || !floater) return false
+      const hostRect = host.getBoundingClientRect()
+      const st = motion.current
+      let tx = hostRect.width * 0.64
+      let ty = hostRect.height * 0.5 - CARD_H * 0.5
 
-        if (st.pointerIn) {
-          const rawX = st.clientX - hostRect.left + 34
-          const rawY = st.clientY - hostRect.top - CARD_H * 0.5
-          const flipX =
-            rawX + CARD_W > hostRect.width - 24
-              ? st.clientX - hostRect.left - CARD_W - 34
-              : rawX
-          tx = Math.min(hostRect.width - CARD_W - 24, Math.max(24, flipX))
-          ty = Math.min(hostRect.height - CARD_H - 24, Math.max(64, rawY))
-        } else {
-          const activeRow = rowRefs.current[activeIndexRef.current]
-          if (activeRow) {
-            const rowRect = activeRow.getBoundingClientRect()
-            const rowCenter = rowRect.top - hostRect.top + rowRect.height * 0.5
-            ty = Math.min(
-              hostRect.height - CARD_H - 24,
-              Math.max(64, rowCenter - CARD_H * 0.5),
-            )
-          }
+      if (st.pointerIn) {
+        const rawX = st.clientX - hostRect.left + 34
+        const rawY = st.clientY - hostRect.top - CARD_H * 0.5
+        const flipX =
+          rawX + CARD_W > hostRect.width - 24
+            ? st.clientX - hostRect.left - CARD_W - 34
+            : rawX
+        tx = Math.min(hostRect.width - CARD_W - 24, Math.max(24, flipX))
+        ty = Math.min(hostRect.height - CARD_H - 24, Math.max(64, rawY))
+      } else {
+        const activeRow = rowRefs.current[activeIndexRef.current]
+        if (activeRow) {
+          const rowRect = activeRow.getBoundingClientRect()
+          const rowCenter = rowRect.top - hostRect.top + rowRect.height * 0.5
+          ty = Math.min(
+            hostRect.height - CARD_H - 24,
+            Math.max(64, rowCenter - CARD_H * 0.5),
+          )
         }
-
-        if (!st.seeded) {
-          st.x = tx
-          st.y = ty
-          st.seeded = true
-        } else {
-          const vx = tx - st.x
-          st.x = lerp(st.x, tx, st.pointerIn ? 0.16 : 0.09)
-          st.y = lerp(st.y, ty, st.pointerIn ? 0.16 : 0.09)
-          const targetTilt = st.pointerIn ? Math.max(-6.5, Math.min(6.5, vx * 0.085)) : 0
-          st.tilt = lerp(st.tilt, targetTilt, 0.18)
-        }
-
-        const scale = st.pointerIn ? 1.02 : 0.96
-        floater.style.transform = `translate3d(${st.x.toFixed(1)}px, ${st.y.toFixed(1)}px, 0) rotate(${st.tilt.toFixed(2)}deg) scale(${scale})`
       }
 
-      frame = requestAnimationFrame(tick)
+      const vx = tx - st.x
+      if (!st.seeded) {
+        st.x = tx
+        st.y = ty
+        st.seeded = true
+      } else {
+        st.x = lerp(st.x, tx, st.pointerIn ? 0.16 : 0.09)
+        st.y = lerp(st.y, ty, st.pointerIn ? 0.16 : 0.09)
+        const targetTilt = st.pointerIn ? Math.max(-6.5, Math.min(6.5, vx * 0.085)) : 0
+        st.tilt = lerp(st.tilt, targetTilt, 0.18)
+      }
+
+      const scale = st.pointerIn ? 1.02 : 0.96
+      floater.style.transform = `translate3d(${st.x.toFixed(1)}px, ${st.y.toFixed(1)}px, 0) rotate(${st.tilt.toFixed(2)}deg) scale(${scale})`
+      const targetTilt = st.pointerIn ? Math.max(-6.5, Math.min(6.5, vx * 0.085)) : 0
+      return (
+        Math.abs(st.x - tx) > 0.4 ||
+        Math.abs(st.y - ty) > 0.4 ||
+        Math.abs(st.tilt - targetTilt) > 0.05
+      )
+    })
+
+    const onScroll = () => {
+      if (motion.current.pointerIn) loop.wake()
     }
 
-    frame = requestAnimationFrame(tick)
+    wakeRef.current = () => loop.wake()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    loop.wake()
     return () => {
-      running = false
-      cancelAnimationFrame(frame)
+      wakeRef.current = () => {}
+      loop.stop()
+      window.removeEventListener('scroll', onScroll)
     }
   }, [live])
+
+  useEffect(() => {
+    wakeRef.current()
+  }, [activeIndex, items])
 
   const pickRowByY = (clientY) => {
     const list = listRef.current
@@ -188,6 +199,7 @@ export function ArchiveStage({ progress, live = true }) {
           motion.current.clientX = event.clientX
           motion.current.clientY = event.clientY
           syncHover(pickRowByY(event.clientY))
+          wakeRef.current()
         }}
         onPointerMove={(event) => {
           if (window.matchMedia('(hover: none)').matches) return
@@ -195,10 +207,12 @@ export function ArchiveStage({ progress, live = true }) {
           motion.current.clientX = event.clientX
           motion.current.clientY = event.clientY
           syncHover(pickRowByY(event.clientY))
+          wakeRef.current()
         }}
         onPointerLeave={() => {
           motion.current.pointerIn = false
           syncHover(null)
+          wakeRef.current()
         }}
       >
         {items.map((item, idx) => {

@@ -7,7 +7,8 @@ import { OdometerReadout } from './components/odometer-readout'
 import { DoorEraserCanvas } from './components/door-eraser-canvas'
 import { WorkMasthead } from './components/work-masthead'
 import { WORK_SLOTS } from './lib/editorial'
-import { clamp01, revealedByProgress } from './lib/motion'
+import { smoothPointer } from './hooks/use-smooth-pointer'
+import { clamp01, frameLoop, revealedByProgress } from './lib/motion'
 
 const LETTERS = copy.brand.split('')
 const DOTS = Array.from({ length: 22 }, (_, index) => index)
@@ -54,45 +55,95 @@ export function EnterScene({ progress, live = true, introBurst = 0 }) {
     const state = sim.current
     const animateDots = !window.matchMedia('(hover: none)').matches
     state.letters = letterRefs.current.map(() => ({ x: 0, y: 0, vx: 0, vy: 0 }))
-    let frame = 0
-    let running = true
-    const tick = () => {
-      if (!running) return
-      state.letters.forEach((letter, index) => {
-        const node = letterRefs.current[index]
-        if (!node) return
-        if (state.drag === index) {
-          node.style.transform = `translate3d(${letter.x}px, ${letter.y}px, 0)`
-          return
-        }
+    let centers = null
+    let centerKey = ''
+    let anchors = null
+    let anchorKey = ''
+    let lettersMoving = true
+
+    const layoutKey = () => `${Math.round(window.scrollY)}|${window.innerWidth}|${window.innerHeight}`
+
+    const pointerInside = () =>
+      state.pointerX >= 0 &&
+      state.pointerX <= window.innerWidth &&
+      state.pointerY >= 0 &&
+      state.pointerY <= window.innerHeight
+
+    const measureCenters = (key) => {
+      centers = letterRefs.current.map((node) => {
+        if (!node) return null
         const rect = node.getBoundingClientRect()
-        const cx = rect.left + rect.width / 2
-        const cy = rect.top + rect.height / 2
-        const dx = state.pointerX - cx
-        const dy = state.pointerY - cy
-        const dist = Math.hypot(dx, dy) || 1
-        const pointerInside =
-          state.pointerX >= 0 &&
-          state.pointerX <= window.innerWidth &&
-          state.pointerY >= 0 &&
-          state.pointerY <= window.innerHeight
-        if (pointerInside && dist < 140) {
-          const push = (140 - dist) / 140
-          letter.vx -= (dx / dist) * push * 7
-          letter.vy -= (dy / dist) * push * 7
-        }
-        letter.vx += -letter.x * 0.16
-        letter.vy += -letter.y * 0.16
-        letter.vx *= 0.72
-        letter.vy *= 0.72
-        letter.x += letter.vx
-        letter.y += letter.vy
-        node.style.transform = `translate3d(${letter.x}px, ${letter.y}px, 0)`
+        return { cx: rect.left + rect.width / 2, cy: rect.top + rect.height / 2 }
       })
+      centerKey = key
+    }
+
+    const nearLetters = () =>
+      Boolean(
+        centers?.some((center) => {
+          if (!center) return false
+          return Math.hypot(state.pointerX - center.cx, state.pointerY - center.cy) < 140
+        }),
+      )
+
+    const loop = frameLoop(() => {
+      const inside = pointerInside()
+      const key = layoutKey()
+      const cacheFresh = centers && centerKey === key
+      const engage = lettersMoving || state.drag != null || (inside && (!cacheFresh || nearLetters()))
+
+      if (engage) {
+        if (inside && (!cacheFresh || lettersMoving || state.drag != null)) measureCenters(key)
+        let moving = state.drag != null
+        state.letters.forEach((letter, index) => {
+          const node = letterRefs.current[index]
+          if (!node) return
+          if (state.drag === index) {
+            node.style.transform = `translate3d(${letter.x}px, ${letter.y}px, 0)`
+            return
+          }
+          const center = centers?.[index]
+          if (inside && center) {
+            const dx = state.pointerX - center.cx
+            const dy = state.pointerY - center.cy
+            const dist = Math.hypot(dx, dy) || 1
+            if (dist < 140) {
+              const push = (140 - dist) / 140
+              letter.vx -= (dx / dist) * push * 7
+              letter.vy -= (dy / dist) * push * 7
+            }
+          }
+          letter.vx += -letter.x * 0.16
+          letter.vy += -letter.y * 0.16
+          letter.vx *= 0.72
+          letter.vy *= 0.72
+          letter.x += letter.vx
+          letter.y += letter.vy
+          if (
+            Math.abs(letter.x) > 0.2 ||
+            Math.abs(letter.y) > 0.2 ||
+            Math.abs(letter.vx) > 0.02 ||
+            Math.abs(letter.vy) > 0.02
+          ) {
+            moving = true
+          }
+          node.style.transform = `translate3d(${letter.x}px, ${letter.y}px, 0)`
+        })
+        lettersMoving = moving
+      }
+
       if (animateDots) {
+        if (!anchors || anchorKey !== key) {
+          const row = letterRefs.current[0]?.parentElement?.getBoundingClientRect()
+          const host = dotRefs.current[0]?.parentElement?.getBoundingClientRect()
+          anchors = {
+            row: row ? { left: row.left, top: row.top, width: row.width, height: row.height } : null,
+            host: host ? { left: host.left, top: host.top } : null,
+          }
+          anchorKey = key
+        }
+        const { row, host } = anchors
         const time = performance.now() / 1000
-        const row = letterRefs.current[0]?.parentElement?.getBoundingClientRect()
-        const host = dotRefs.current[0]?.parentElement?.getBoundingClientRect()
         const originX = row ? row.left + row.width / 2 : window.innerWidth / 2
         const originY = row ? row.top + row.height / 2 : window.innerHeight / 2
         dotRefs.current.forEach((dot, index) => {
@@ -109,29 +160,35 @@ export function EnterScene({ progress, live = true, introBurst = 0 }) {
           dot.style.transform = `translate3d(${x}px, ${y}px, 0)`
         })
       }
-      frame = requestAnimationFrame(tick)
-    }
-    frame = requestAnimationFrame(tick)
+
+      return lettersMoving || state.drag != null || animateDots || (inside && nearLetters())
+    })
+
     const onMove = (event) => {
-      if (!running) return
       state.pointerX = event.clientX
       state.pointerY = event.clientY
-      if (state.drag == null) return
-      const letter = state.letters[state.drag]
-      if (!letter) return
-      letter.x = event.clientX - state.grabX
-      letter.y = event.clientY - state.grabY
-      letter.vx = 0
-      letter.vy = 0
+      if (state.drag != null) {
+        const letter = state.letters[state.drag]
+        if (letter) {
+          letter.x = event.clientX - state.grabX
+          letter.y = event.clientY - state.grabY
+          letter.vx = 0
+          letter.vy = 0
+        }
+        lettersMoving = true
+      }
+      loop.wake()
     }
     const onUp = () => {
       state.drag = null
+      lettersMoving = true
+      loop.wake()
     }
     window.addEventListener('pointermove', onMove)
     window.addEventListener('pointerup', onUp)
+    loop.wake()
     return () => {
-      running = false
-      cancelAnimationFrame(frame)
+      loop.stop()
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
     }
@@ -314,19 +371,12 @@ export function WorkStage({ progress, live = true }) {
 
   useEffect(() => {
     if (!live) return undefined
-    let frame = 0
     let lastRate = 0
     let running = true
-    const tick = () => {
-      if (!running) return
-      const px =
-        Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--px-smooth')) ||
-        Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--px')) ||
-        0
-      const py =
-        Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--py-smooth')) ||
-        Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--py')) ||
-        0
+    const loop = frameLoop(() => {
+      if (!running) return false
+      const px = smoothPointer.x
+      const py = smoothPointer.y
       const now = performance.now()
       const nextRate = 1.084 + px * 0.18 + Math.sin(now / 280) * 0.006
       if (now - lastRate > 64) {
@@ -335,16 +385,16 @@ export function WorkStage({ progress, live = true }) {
       }
       bars.current.forEach((bar, index) => {
         if (!bar) return
-        const wave = Math.abs(Math.sin(performance.now() / 220 + index * 0.55 + px * 2))
+        const wave = Math.abs(Math.sin(now / 220 + index * 0.55 + px * 2))
         const height = 8 + wave * (18 + (py + 1) * 28)
-        bar.style.height = `${height}px`
+        bar.style.transform = `scaleY(${(height / 64).toFixed(3)})`
       })
-      frame = requestAnimationFrame(tick)
-    }
-    frame = requestAnimationFrame(tick)
+      return true
+    })
+    loop.wake()
     return () => {
       running = false
-      cancelAnimationFrame(frame)
+      loop.stop()
     }
   }, [live])
 

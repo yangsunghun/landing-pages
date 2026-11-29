@@ -3,7 +3,7 @@ import { Canvas } from '@react-three/fiber'
 import { useProgress } from '@react-three/drei'
 import GlobeScene from './experience/globe'
 import { bindPainter } from './experience/links'
-import { CONCEPTS } from './experience/concepts'
+import { DEFAULT_CONCEPT } from './experience/concepts'
 import { REGIONS } from './experience/regions'
 import { dossierOpen, setTarget, subscribeJourney } from './experience/journey'
 import { copy } from './copy'
@@ -71,16 +71,9 @@ function clamp01(value) {
   return Math.min(1, Math.max(0, value))
 }
 
-function localProgress(node, view) {
-  if (!node) return 0
-  const rect = node.getBoundingClientRect()
-  const total = Math.max(1, node.offsetHeight - view)
-  return clamp01(-rect.top / total)
-}
-
 export default function App() {
   const [journey, setJourney] = useState(0)
-  const [concept, setConcept] = useState(CONCEPTS[0].id)
+  const [concept, setConcept] = useState(DEFAULT_CONCEPT)
   const [play, setPlay] = useState({ active: 0, local: [0, 0, 0, 0, 0, 0, 0], reveal: 0, armed: false })
   const [introBurst, setIntroBurst] = useState(0)
   const field = useRef(null)
@@ -130,23 +123,44 @@ export default function App() {
 
   useEffect(() => {
     let frame = 0
-    const measure = () => {
-      const view = window.innerHeight
-      const local = scenes.current.map((node) => localProgress(node, view))
-      let active = 0
-      scenes.current.forEach((node, index) => {
-        if (!node) return
+    let viewH = 0
+    let metrics = []
+
+    const refresh = () => {
+      const scroll = window.scrollY
+      viewH = window.innerHeight
+      metrics = scenes.current.map((node) => {
+        if (!node) return null
         const rect = node.getBoundingClientRect()
-        if (rect.top <= view * 0.4 && rect.bottom >= view * 0.6) active = index
+        return { top: rect.top + scroll, height: rect.height }
+      })
+    }
+
+    const measure = () => {
+      if (window.innerHeight !== viewH || metrics.length !== scenes.current.length) refresh()
+      const view = viewH
+      const scroll = window.scrollY
+      const local = metrics.map((metric) => {
+        if (!metric) return 0
+        const total = Math.max(1, metric.height - view)
+        return clamp01(-(metric.top - scroll) / total)
+      })
+      let active = 0
+      metrics.forEach((metric, index) => {
+        if (!metric) return
+        const top = metric.top - scroll
+        const bottom = top + metric.height
+        if (top <= view * 0.4 && bottom >= view * 0.6) active = index
       })
       const doorProgress = local[5] ?? 0
       const globeProgress = local[6] ?? 0
-      const globe = scenes.current[6]
-      const globeRect = globe?.getBoundingClientRect()
+      const globe = metrics[6]
+      const globeTop = globe ? globe.top - scroll : 0
+      const globeBottom = globe ? globeTop + globe.height : 0
       const doorReveal = clamp01((doorProgress - 0.48) / 0.42)
       const globeReveal = clamp01((globeProgress - 0.02) / 0.38)
       const reveal = Math.max(doorReveal, globeReveal)
-      const armed = globeRect ? globeRect.top <= view * 0.08 && globeRect.bottom >= view * 0.8 : false
+      const armed = globe ? globeTop <= view * 0.08 && globeBottom >= view * 0.8 : false
       const journeyDrive = Math.max(doorReveal * 0.42, globeProgress * 0.9)
       setTarget(journeyDrive * 0.16)
       setPlay((current) => {
@@ -167,16 +181,21 @@ export default function App() {
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(measure)
     }
+    const onResize = () => {
+      refresh()
+      onScroll()
+    }
 
     measureRef.current = measure
+    refresh()
     measure()
 
-    window.addEventListener('resize', onScroll)
+    window.addEventListener('resize', onResize)
     if (reduced) window.addEventListener('scroll', onScroll, { passive: true })
 
     return () => {
       cancelAnimationFrame(frame)
-      window.removeEventListener('resize', onScroll)
+      window.removeEventListener('resize', onResize)
       if (reduced) window.removeEventListener('scroll', onScroll)
       measureRef.current = () => {}
       document.documentElement.classList.remove('is-globe')

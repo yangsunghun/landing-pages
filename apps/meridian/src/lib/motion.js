@@ -15,3 +15,24 @@ export function revealedByProgress(progress, total, start, end) {
   const local = clamp01((progress - start) / Math.max(0.0001, end - start))
   return Math.ceil(local * total)
 }
+
+export function frameLoop(step) {
+  let frame = 0
+  let alive = true
+  const tick = () => {
+    frame = 0
+    if (!alive) return
+    if (step()) frame = requestAnimationFrame(tick)
+  }
+  return {
+    wake() {
+      if (!alive || frame) return
+      frame = requestAnimationFrame(tick)
+    },
+    stop() {
+      alive = false
+      cancelAnimationFrame(frame)
+      frame = 0
+    },
+  }
+}

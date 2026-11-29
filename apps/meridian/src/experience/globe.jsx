@@ -315,7 +315,7 @@ function GraticuleGlobe() {
   )
 }
 
-function GlobeScene({ concept = 'atmosphere', armed = false, active = true }) {
+function GlobeScene({ concept = 'graticule', armed = false, active = true }) {
   const map = useTexture('/textures/world.jpg')
   const globe = useRef(null)
   const sky = useRef({ x: 0, y: 0, z: 0 })
