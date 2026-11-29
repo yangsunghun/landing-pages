@@ -5,7 +5,7 @@ import { clamp01, frameLoop, lerp } from '../lib/motion'
 const CARD_W = 320
 const CARD_H = 224
 
-export function ArchiveStage({ progress, live = true }) {
+export function ArchiveStage({ progress, live = true, onOpenCase }) {
   const [filter, setFilter] = useState('ALL')
   const [hoverIndex, setHoverIndex] = useState(null)
 
@@ -224,8 +224,20 @@ export function ArchiveStage({ progress, live = true }) {
                 rowRefs.current[idx] = node
               }}
               className="archive-row"
+              role="button"
+              tabIndex={0}
               data-active={isCurrent ? 'true' : undefined}
-              onClick={() => syncHover(idx)}
+              onClick={() => {
+                syncHover(idx)
+                onOpenCase?.(item.caseId)
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  syncHover(idx)
+                  onOpenCase?.(item.caseId)
+                }
+              }}
             >
               <span className="archive-row__num">{item.index}</span>
               <h2 className="archive-row__name">{item.name}</h2>
@@ -235,6 +247,9 @@ export function ArchiveStage({ progress, live = true }) {
                 <b>
                   {item.studio} · {item.year}
                 </b>
+                <em className="archive-row__arrow" aria-hidden="true">
+                  ↗
+                </em>
               </span>
             </article>
           )
@@ -252,7 +267,7 @@ export function ArchiveStage({ progress, live = true }) {
             >
               {items.map((item) => (
                 <div key={item.name} className="archive-floater__frame">
-                  <img src={item.image} alt="" draggable="false" />
+                  <img src={item.image} alt="" decoding="async" draggable="false" />
                 </div>
               ))}
             </div>

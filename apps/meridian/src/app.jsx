@@ -8,8 +8,10 @@ import { REGIONS } from './experience/regions'
 import { dossierOpen, setTarget, subscribeJourney } from './experience/journey'
 import { copy } from './copy'
 import { ConceptTools } from './components/concept-tools'
-import { SlotButton } from './components/slot-button'
 import { CurtainLoader } from './components/curtain-loader'
+import { MeridianMark } from './components/meridian-mark'
+import { ProjectDialog } from './components/project-dialog'
+import { requestGlobeFocus } from './experience/globe-focus'
 import { setActiveRegion } from './experience/active-region'
 import { HalftoneVeil } from './components/halftone-veil'
 import { SceneNav } from './components/scene-nav'
@@ -18,6 +20,7 @@ import { useLenisScroll } from './hooks/use-lenis-scroll'
 import { useSceneInView } from './hooks/use-scene-in-view'
 import { useSmoothPointer } from './hooks/use-smooth-pointer'
 import { bindIntroGate } from './lib/intro-gate'
+import { AnatomyStage } from './components/anatomy-stage'
 import { ArchiveStage } from './components/archive-stage'
 import { SpacesStage } from './components/spaces-stage'
 import { DoorScene, EnterScene, PracticeStage, WorkStage } from './scenes'
@@ -29,6 +32,7 @@ function Loader() {
 
   return (
     <div className="loader" role="status">
+      <MeridianMark size={24} className="loader__mark" />
       <strong>{copy.brand}</strong>
       <span>{total === 0 ? copy.loader : `${Math.round(progress)}%`}</span>
     </div>
@@ -64,6 +68,8 @@ function paintCards(root, points) {
     const scale = Number.isFinite(point.scale) ? point.scale : 1
     card.style.opacity = String(shown)
     card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`
+    if (shown > 0.42) card.dataset.interactive = 'true'
+    else card.removeAttribute('data-interactive')
   })
 }
 
@@ -74,8 +80,14 @@ function clamp01(value) {
 export default function App() {
   const [journey, setJourney] = useState(0)
   const [concept, setConcept] = useState(DEFAULT_CONCEPT)
-  const [play, setPlay] = useState({ active: 0, local: [0, 0, 0, 0, 0, 0, 0], reveal: 0, armed: false })
+  const [play, setPlay] = useState({
+    active: 0,
+    local: [0, 0, 0, 0, 0, 0, 0, 0],
+    reveal: 0,
+    armed: false,
+  })
   const [introBurst, setIntroBurst] = useState(0)
+  const [openCaseId, setOpenCaseId] = useState(null)
   const field = useRef(null)
   const scenes = useRef([])
   const swapLock = useRef(false)
@@ -84,12 +96,28 @@ export default function App() {
   const { scrollTo, lenisRef } = useLenisScroll(() => measureRef.current())
   const sceneLive = useSceneInView(scenes)
   useHeaderOnDark(scenes)
-  const smoothPointer = sceneLive.slice(0, 6).some(Boolean)
+  const smoothPointer = sceneLive.slice(0, 7).some(Boolean)
   useSmoothPointer(smoothPointer)
 
   useEffect(() => {
     document.documentElement.dataset.concept = concept
   }, [concept])
+
+  useEffect(() => {
+    const lenis = lenisRef.current
+    if (openCaseId) {
+      lenis?.stop()
+      document.documentElement.classList.add('is-modal-open')
+    } else {
+      if (!document.documentElement.classList.contains('is-intro-locked')) {
+        lenis?.start()
+      }
+      document.documentElement.classList.remove('is-modal-open')
+    }
+    return () => {
+      document.documentElement.classList.remove('is-modal-open')
+    }
+  }, [openCaseId, lenisRef])
 
   useEffect(() => subscribeJourney(setJourney), [])
   useEffect(() => bindPainter((points) => paintCards(field.current, points)), [])
@@ -152,9 +180,9 @@ export default function App() {
         const bottom = top + metric.height
         if (top <= view * 0.4 && bottom >= view * 0.6) active = index
       })
-      const doorProgress = local[5] ?? 0
-      const globeProgress = local[6] ?? 0
-      const globe = metrics[6]
+      const doorProgress = local[6] ?? 0
+      const globeProgress = local[7] ?? 0
+      const globe = metrics[7]
       const globeTop = globe ? globe.top - scroll : 0
       const globeBottom = globe ? globeTop + globe.height : 0
       const doorReveal = clamp01((doorProgress - 0.48) / 0.42)
@@ -220,7 +248,30 @@ export default function App() {
     if (node) scrollTo(node, { offset: 0 })
   }
 
-  const door = play.local[5] ?? 0
+  const goToPracticeStep = (stepIndex) => {
+    const node = scenes.current[1]
+    if (!node) return
+    const total = Math.max(0, node.offsetHeight - window.innerHeight)
+    const ratio = copy.practice.length > 1 ? stepIndex / (copy.practice.length - 1) : 0
+    scrollTo(node.offsetTop + total * ratio)
+  }
+
+  const handleLocateGlobe = (caseItem) => {
+    setOpenCaseId(null)
+    requestAnimationFrame(() => {
+      lenisRef.current?.start()
+      const globeNode = scenes.current[7]
+      if (globeNode) {
+        const settle = Math.max(0, globeNode.offsetHeight - window.innerHeight * 1.04)
+        scrollTo(globeNode.offsetTop + settle)
+      }
+      if (caseItem) {
+        requestGlobeFocus({ lat: caseItem.lat, lng: caseItem.lng })
+      }
+    })
+  }
+
+  const door = play.local[6] ?? 0
   const open = dossierOpen(journey)
   const stylesOn = play.reveal > 0.65
   const globeActive = play.reveal > 0.05 || door > 0.42 || play.armed
@@ -254,7 +305,17 @@ export default function App() {
         className={`veil${play.reveal > 0.32 ? ' is-globe-veil' : ''}`}
         style={{ opacity: play.reveal * (0.75 + open * 0.25) }}
       />
-      <SlotButton className="mark scene-tab" labelA={copy.brand} labelB="TOP" onClick={() => scrollTo(0)} />
+      <button
+        type="button"
+        className="mark slot-btn scene-tab"
+        onClick={() => scrollTo(0)}
+      >
+        <MeridianMark size={17} className="mark__icon" />
+        <span className="slot-btn__mask">
+          <span className="slot-btn__a">{copy.brand}</span>
+          <span className="slot-btn__b">TOP</span>
+        </span>
+      </button>
 
       <div className="chrome-right">
         <SceneNav labels={copy.scenes} active={play.active} onPick={goToScene} />
@@ -285,7 +346,11 @@ export default function App() {
           }}
         >
           <div className="scene-sticky">
-            <PracticeStage progress={play.local[1] ?? 0} live={sceneLive[1]} />
+            <PracticeStage
+              progress={play.local[1] ?? 0}
+              live={sceneLive[1]}
+              onSelectStep={goToPracticeStep}
+            />
           </div>
         </section>
 
@@ -296,29 +361,56 @@ export default function App() {
           }}
         >
           <div className="scene-sticky">
-            <SpacesStage progress={play.local[2] ?? 0} live={sceneLive[2]} />
+            <SpacesStage
+              progress={play.local[2] ?? 0}
+              live={sceneLive[2]}
+              onOpenCase={setOpenCaseId}
+            />
+          </div>
+        </section>
+
+        <section
+          className="scene scene-solid scene-anatomy"
+          ref={(node) => {
+            scenes.current[3] = node
+          }}
+        >
+          <div className="scene-sticky">
+            <AnatomyStage
+              progress={play.local[3] ?? 0}
+              live={sceneLive[3]}
+              onOpenCase={setOpenCaseId}
+            />
           </div>
         </section>
 
         <section
           className="scene scene-solid scene-work"
           ref={(node) => {
-            scenes.current[3] = node
+            scenes.current[4] = node
           }}
         >
           <div className="scene-sticky">
-            <WorkStage progress={play.local[3] ?? 0} live={sceneLive[3]} />
+            <WorkStage
+              progress={play.local[4] ?? 0}
+              live={sceneLive[4]}
+              onOpenCase={setOpenCaseId}
+            />
           </div>
         </section>
 
         <section
           className="scene scene-solid scene-archive"
           ref={(node) => {
-            scenes.current[4] = node
+            scenes.current[5] = node
           }}
         >
           <div className="scene-sticky">
-            <ArchiveStage progress={play.local[4] ?? 0} live={sceneLive[4]} />
+            <ArchiveStage
+              progress={play.local[5] ?? 0}
+              live={sceneLive[5]}
+              onOpenCase={setOpenCaseId}
+            />
           </div>
         </section>
 
@@ -326,12 +418,12 @@ export default function App() {
           className="scene scene-door"
           data-section-dark=""
           ref={(node) => {
-            scenes.current[5] = node
+            scenes.current[6] = node
           }}
           style={{ background: `rgba(0, 0, 0, ${1 - clamp01((door - 0.5) / 0.4)})` }}
         >
           <div className="scene-sticky">
-            <DoorScene progress={play.local[5] ?? 0} reveal={play.reveal} live={sceneLive[5]} />
+            <DoorScene progress={door} reveal={play.reveal} live={sceneLive[6]} />
           </div>
         </section>
 
@@ -339,37 +431,60 @@ export default function App() {
           className="scene scene-globe"
           data-section-dark=""
           ref={(node) => {
-            scenes.current[6] = node
+            scenes.current[7] = node
           }}
           aria-label={copy.officesLabel}
         >
           <div className="scene-sticky globe-sticky">
             <div className="globe-copy">
               <h2>{copy.officesLabel}</h2>
+              <p>{copy.officesSub}</p>
             </div>
-            <p className="contact">
-              {copy.contact}
-              <a className="slot-btn contact-mail" href={`mailto:${copy.email}`}>
-                <span className="slot-btn__mask">
-                  <span className="slot-btn__a">{copy.email}</span>
-                  <span className="slot-btn__b">{copy.contact}</span>
-                </span>
-              </a>
-            </p>
           </div>
         </section>
       </main>
 
-      <div className="field" ref={field} style={{ opacity: play.reveal }} aria-hidden={play.reveal < 0.5}>
+      <div
+        className={`field${play.reveal > 0.55 ? ' is-ready' : ''}`}
+        ref={field}
+        style={{ opacity: play.reveal }}
+        aria-hidden={play.reveal < 0.5}
+      >
         {REGIONS.map((region) => (
-          <article key={region.id} className="card" data-region={region.id}>
+          <article
+            key={region.id}
+            className="card"
+            data-region={region.id}
+            role="button"
+            tabIndex={play.armed ? 0 : -1}
+            onClick={() => {
+              if (region.caseId) setOpenCaseId(region.caseId)
+            }}
+            onKeyDown={(event) => {
+              if ((event.key === 'Enter' || event.key === ' ') && region.caseId) {
+                event.preventDefault()
+                setOpenCaseId(region.caseId)
+              }
+            }}
+          >
             <i className="dot" />
             <p className="kicker">{region.kicker}</p>
             <h2>{region.title}</h2>
             <p className="body">{region.text}</p>
+            <span className="card__cta">
+              <span>OPEN CASE</span>
+              <i aria-hidden="true">↗</i>
+            </span>
           </article>
         ))}
       </div>
+
+      <ProjectDialog
+        caseId={openCaseId}
+        onClose={() => setOpenCaseId(null)}
+        onSelectCase={setOpenCaseId}
+        onLocateGlobe={handleLocateGlobe}
+      />
 
       <p className="sr-only">{copy.assist}</p>
       <Loader />

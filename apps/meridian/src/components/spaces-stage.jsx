@@ -7,7 +7,7 @@ const HOLD_ZOOM = 2.15
 const BASE_RADIUS = 92
 const HOLD_RADIUS = 122
 
-export function SpacesStage({ progress, live = true }) {
+export function SpacesStage({ progress, live = true, onOpenCase }) {
   const total = copy.spaces.length
   const scrollSlot = Math.min(total - 1, Math.max(0, Math.floor(progress * total * 0.999)))
   const [override, setOverride] = useState(null)
@@ -214,6 +214,7 @@ export function SpacesStage({ progress, live = true }) {
               }}
               onPointerDown={(event) => {
                 if (!isActive || event.button !== 0) return
+                if (event.target.closest('button')) return
                 pointer.current.clientX = event.clientX
                 pointer.current.clientY = event.clientY
                 pointer.current.inside = true
@@ -226,6 +227,7 @@ export function SpacesStage({ progress, live = true }) {
                   className="spaces-blade__img spaces-blade__img--base"
                   src={item.image}
                   alt={item.name}
+                  decoding="async"
                   draggable="false"
                 />
                 <div
@@ -242,6 +244,7 @@ export function SpacesStage({ progress, live = true }) {
                     className="spaces-blade__img spaces-blade__img--zoom"
                     src={item.image}
                     alt=""
+                    decoding="async"
                     draggable="false"
                   />
                 </div>
@@ -284,9 +287,30 @@ export function SpacesStage({ progress, live = true }) {
                   </span>
                   <span>{item.spec}</span>
                 </div>
-                <div className="spaces-blade__body">
-                  <h2>{item.name}</h2>
-                  <p>{item.text}</p>
+                <div className="spaces-blade__footer">
+                  <div className="spaces-blade__body">
+                    <h2>{item.name}</h2>
+                    <p>{item.text}</p>
+                  </div>
+                  {onOpenCase && (
+                    <button
+                      type="button"
+                      className="spaces-blade__open"
+                      tabIndex={isActive ? 0 : -1}
+                      onPointerEnter={() => {
+                        pointer.current.inside = false
+                        pointer.current.holding = false
+                        wakeRef.current()
+                      }}
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        onOpenCase(item.caseId)
+                      }}
+                    >
+                      <span>OPEN CASE</span>
+                      <i aria-hidden="true">↗</i>
+                    </button>
+                  )}
                 </div>
               </div>
             </article>

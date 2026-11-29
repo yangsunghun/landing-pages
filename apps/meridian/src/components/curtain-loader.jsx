@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { copy } from '../copy'
+import { MeridianMark } from './meridian-mark'
 
 const STORAGE_KEY = 'meridian-curtain-seen'
 
@@ -46,7 +47,10 @@ export function CurtainLoader() {
 
   return (
     <div className={`curtain ${phase === 'fold' ? 'is-folding' : ''}`} role="presentation" aria-hidden="true">
-      <strong>{copy.brand}</strong>
+      <div className="curtain__brand">
+        <MeridianMark size={26} className="curtain__mark" />
+        <strong>{copy.brand}</strong>
+      </div>
       <span className="curtain__count">{String(count).padStart(3, '0')}</span>
     </div>
   )

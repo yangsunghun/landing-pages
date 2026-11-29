@@ -13,6 +13,7 @@ import { commitProgress, diveAmount, dossierOpen, getJourney } from './journey'
 import { getGraticuleBundle, warmupGraticule } from './graticule'
 import { GreenGlobe, OrbitRings } from './orbit-globe'
 import { pushAnchors } from './links'
+import { subscribeGlobeFocus } from './globe-focus'
 import { LOCK_Y, REGIONS, anchorPosition } from './regions'
 
 const vectorLineVertex = /* glsl */ `
@@ -328,7 +329,27 @@ function GlobeScene({ concept = 'graticule', armed = false, active = true }) {
   const cores = useRef([])
   const blooms = useRef([])
   const drag = useRef({ active: false, yaw: 0, pitch: 0, vy: 0, vp: 0, x: 0, y: 0, t: 0 })
+  const focusGoal = useRef(null)
+  const spinPauseUntil = useRef(0)
   const intro = useRef(0)
+
+  useEffect(
+    () =>
+      subscribeGlobeFocus((target) => {
+        if (!target || !Number.isFinite(target.lat) || !Number.isFinite(target.lng)) return
+        drag.current.active = false
+        drag.current.vy = 0
+        drag.current.vp = 0
+        intro.current = 1
+        focusGoal.current = {
+          lat: target.lat,
+          lng: target.lng,
+          until: performance.now() + 3400,
+        }
+        spinPauseUntil.current = performance.now() + 7500
+      }),
+    [],
+  )
 
   useEffect(() => {
     let idleId
@@ -357,7 +378,14 @@ function GlobeScene({ concept = 'graticule', armed = false, active = true }) {
     const onDown = (event) => {
       if (!armedRef.current) return
       if (event.pointerType === 'mouse' && event.button !== 0) return
-      if (event.target.closest?.('a, button, .sheet, .chrome-right, .mark, .deck, .spaces-stage, .archive-stage, .enter-stage, .practice-stage, .door')) return
+      if (
+        event.target.closest?.(
+          'a, button, .card, .case-dialog-backdrop, .sheet, .chrome-right, .mark, .deck, .spaces-stage, .anatomy-stage, .archive-stage, .enter-stage, .practice-stage, .door',
+        )
+      )
+        return
+      focusGoal.current = null
+      spinPauseUntil.current = 0
       drag.current.active = true
       if (event.pointerType !== 'mouse') document.documentElement.setAttribute('data-lenis-prevent', '')
       drag.current.x = event.clientX
@@ -422,15 +450,36 @@ function GlobeScene({ concept = 'graticule', armed = false, active = true }) {
 
     const node = globe.current
     const orbit = conceptRef.current === 'orbit'
-    if (!drag.current.active) {
-      drag.current.yaw += delta * 0.09
+    const baseY = LOCK_Y + dive * Math.PI * 2 * TURNS
+    if (focusGoal.current && !drag.current.active) {
+      const goal = focusGoal.current
+      const [px, , pz] = anchorPosition(goal.lat, goal.lng, 1)
+      const desiredRy = Math.atan2(-px, pz)
+      const currentRy = baseY + drag.current.yaw
+      const diffY = Math.atan2(Math.sin(desiredRy - currentRy), Math.cos(desiredRy - currentRy))
+      const desiredPitch = MathUtils.clamp(((goal.lat * Math.PI) / 180) * 0.62, -0.55, 0.55)
+      drag.current.yaw = MathUtils.damp(drag.current.yaw, drag.current.yaw + diffY, 7.2, delta)
+      drag.current.pitch = MathUtils.damp(drag.current.pitch, desiredPitch, 7.2, delta)
+      const journeySettled = Math.abs(journey.target - next) < 0.0012
+      if (
+        journeySettled &&
+        performance.now() > goal.until &&
+        Math.abs(diffY) < 0.006 &&
+        Math.abs(desiredPitch - drag.current.pitch) < 0.006
+      ) {
+        focusGoal.current = null
+      }
+    } else if (!drag.current.active) {
+      if (performance.now() > spinPauseUntil.current) {
+        drag.current.yaw += delta * 0.09
+      }
       drag.current.yaw += drag.current.vy * delta
       drag.current.pitch = MathUtils.clamp(drag.current.pitch + drag.current.vp * delta, -0.65, 0.65)
       const decay = Math.exp(-delta * 6)
       drag.current.vy *= decay
       drag.current.vp *= decay
     }
-    node.rotation.y = LOCK_Y + dive * Math.PI * 2 * TURNS + drag.current.yaw
+    node.rotation.y = baseY + drag.current.yaw
     const yawDeg = (((drag.current.yaw * 180) / Math.PI) % 360 + 360) % 360
     document.documentElement.style.setProperty('--globe-yaw-deg', yawDeg.toFixed(1))
     node.rotation.x = swing * 0.22 + drag.current.pitch

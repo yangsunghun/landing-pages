@@ -250,7 +250,7 @@ export function EnterScene({ progress, live = true, introBurst = 0 }) {
 
 const PLANE_MOUSE = [1.05, 0.68, 0.46]
 
-export function PracticeStage({ progress, live = true }) {
+export function PracticeStage({ progress, live = true, onSelectStep }) {
   const cursor = progress * (copy.practice.length - 1)
   const dialValue = 180 + progress * 200
   const focus = Math.min(copy.practice.length - 1, Math.max(0, Math.round(cursor)))
@@ -313,20 +313,22 @@ export function PracticeStage({ progress, live = true }) {
           )
         })}
       </div>
-      <aside className="flow-rail" aria-hidden="true">
+      <aside className="flow-rail" aria-label="Practice stages">
         {copy.practice.map((item, index) => {
           const active = focus === index
           const stacked = index < focus
           return (
-            <article
+            <button
               key={item.name}
+              type="button"
               className="flow-rail__card"
               data-active={active ? 'true' : undefined}
               data-stacked={stacked ? 'true' : undefined}
+              onClick={() => onSelectStep?.(index)}
             >
               <span className="flow-rail__index">0{index + 1}</span>
               <strong>{item.name}</strong>
-            </article>
+            </button>
           )
         })}
       </aside>
@@ -334,7 +336,7 @@ export function PracticeStage({ progress, live = true }) {
   )
 }
 
-export function WorkStage({ progress, live = true }) {
+export function WorkStage({ progress, live = true, onOpenCase }) {
   const [shift, setShift] = useState(0)
   const [rate, setRate] = useState(1.084)
   const [peek, setPeek] = useState(null)
@@ -488,12 +490,41 @@ export function WorkStage({ progress, live = true }) {
                   {work.name}
                 </h2>
                 <p>{work.text}</p>
-                <span>{work.roles}</span>
+                <div className="deck-card__foot">
+                  <span>{work.roles}</span>
+                  {onOpenCase && (
+                    <button
+                      type="button"
+                      className="deck-card__open"
+                      tabIndex={focus > 0.55 ? 0 : -1}
+                      onClick={() => onOpenCase(work.caseId)}
+                    >
+                      <span>OPEN CASE</span>
+                      <i aria-hidden="true">↗</i>
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           </article>
         )
       })}
+      <div className="deck-steps" role="group" aria-label="Featured works">
+        {copy.works.map((work, index) => {
+          const active = Math.round(cursor) === index
+          return (
+            <button
+              key={work.name}
+              type="button"
+              className={`deck-step${active ? ' is-on' : ''}`}
+              onClick={() => setShift(index - progress * 2)}
+            >
+              <span>0{index + 1}</span>
+              <strong>{work.name}</strong>
+            </button>
+          )
+        })}
+      </div>
     </div>
   )
 }
