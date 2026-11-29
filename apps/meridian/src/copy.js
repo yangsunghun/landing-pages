@@ -62,7 +62,6 @@ export const copy = {
     },
   ],
   anatomyHeading: 'ANATOMY OF CRAFT',
-  anatomyHint: 'MOVE OR DRAG BEAM TO INSPECT BLUEPRINT',
   anatomy: [
     {
       caseId: 'vault',
@@ -76,9 +75,9 @@ export const copy = {
       image: '/archive/vault.jpg',
       mode: 'section',
       callouts: [
-        { id: 'A1', x: 260, y: 176, label: 'SOLAR APERTURE · 42°' },
-        { id: 'A2', x: 598, y: 344, label: 'CENTRAL VOID · 28.5M' },
-        { id: 'A3', x: 892, y: 502, label: 'ANODIZED SIGNAGE RAIL' },
+        { id: 'A1', u: 0.48, v: 0.2, label: 'SOLAR APERTURE · 42°' },
+        { id: 'A2', u: 0.5, v: 0.5, label: 'CENTRAL VOID · 28.5M' },
+        { id: 'A3', u: 0.56, v: 0.66, label: 'ANODIZED SIGNAGE RAIL' },
       ],
     },
     {
@@ -93,9 +92,9 @@ export const copy = {
       image: '/archive/pulse.jpg',
       mode: 'panel',
       callouts: [
-        { id: 'P1', x: 290, y: 210, label: 'OLED READOUT · 120HZ' },
-        { id: 'P2', x: 600, y: 360, label: 'STEPPED ATTENUATOR ARRAY' },
-        { id: 'P3', x: 910, y: 486, label: 'CV / GATE PATCH MATRIX' },
+        { id: 'P1', u: 0.6, v: 0.12, label: 'OLED READOUT · 120HZ' },
+        { id: 'P2', u: 0.34, v: 0.28, label: 'STEPPED ATTENUATOR ARRAY' },
+        { id: 'P3', u: 0.72, v: 0.34, label: 'CV / GATE PATCH MATRIX' },
       ],
     },
     {
@@ -110,9 +109,9 @@ export const copy = {
       image: '/projects/horizon.jpg',
       mode: 'facade',
       callouts: [
-        { id: 'F1', x: 330, y: 168, label: 'CROWN PARAPET · +138.0M' },
-        { id: 'F2', x: 624, y: 332, label: '6.2° CANTILEVER AXIS' },
-        { id: 'F3', x: 868, y: 514, label: 'MULLION PITCH · 1,500MM' },
+        { id: 'F1', u: 0.4, v: 0.14, label: 'CROWN PARAPET · +138.0M' },
+        { id: 'F2', u: 0.7, v: 0.62, label: '6.2° CANTILEVER AXIS' },
+        { id: 'F3', u: 0.38, v: 0.4, label: 'MULLION PITCH · 1,500MM' },
       ],
     },
   ],

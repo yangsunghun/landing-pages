@@ -2560,7 +2560,7 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
   }
 }
 
-/* 04 ANATOMY — Blueprint X-Ray Split Scanner */
+/* 04 ANATOMY — viewfinder. The print moves; the frame stays. */
 .anatomy-stage {
   position: relative;
   width: 100%;
@@ -2569,7 +2569,7 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
   flex-direction: column;
   justify-content: center;
   padding: 58px 6vw 24px;
-  gap: 14px;
+  gap: 22px;
   cursor: pointer;
   will-change: transform, opacity;
 }
@@ -2632,321 +2632,250 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
   background: rgba(255, 255, 255, 0.08);
 }
 
-.anatomy-controls {
-  display: flex;
-  gap: 6px;
-}
-
-.anatomy-toggle {
-  padding: 6px 11px;
-  border: 1px solid rgba(231, 238, 246, 0.16);
-  border-radius: 999px;
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  color: rgba(231, 238, 246, 0.45);
-  transition:
-    color 0.22s ease,
-    border-color 0.22s ease,
-    background 0.22s ease;
-}
-
-.anatomy-toggle:hover {
-  color: rgba(247, 251, 255, 0.84);
-  border-color: rgba(231, 238, 246, 0.36);
-}
-
-.anatomy-toggle.is-on {
-  color: #f7fbff;
-  border-color: rgba(168, 224, 248, 0.68);
-  background: rgba(140, 210, 245, 0.12);
-}
-
-.anatomy-viewport {
-  position: relative;
-  width: 100%;
-  height: min(62vh, 600px);
-  overflow: hidden;
-  border: 1px solid rgba(231, 238, 246, 0.2);
-  background: #04070b;
-  cursor: ew-resize;
-  user-select: none;
-  touch-action: pan-y;
-}
-
-.anatomy-layer {
-  position: absolute;
-  inset: 0;
-}
-
-.anatomy-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
-  user-select: none;
-}
-
-.anatomy-img--real {
-  filter: grayscale(0.08) contrast(1.08) brightness(0.86);
-}
-
-.anatomy-layer--xray {
-  z-index: 2;
-  clip-path: inset(0 50% 0 0);
-  background: #04080f;
-  will-change: clip-path;
-}
-
-.anatomy-img--xray {
-  filter: grayscale(1) invert(1) contrast(1.65) brightness(0.24);
-  opacity: 0.82;
-}
-
-.anatomy-blueprint-tint {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 50% 50%, rgba(16, 36, 58, 0.32), rgba(3, 7, 13, 0.82)),
-    repeating-linear-gradient(
-      0deg,
-      rgba(168, 224, 248, 0.03) 0px,
-      rgba(168, 224, 248, 0.03) 1px,
-      transparent 1px,
-      transparent 4px
-    );
-  pointer-events: none;
-}
-
-.anatomy-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.anatomy-svg__grid line {
-  stroke: rgba(182, 224, 246, 0.14);
-  stroke-width: 1;
-}
-
-.anatomy-svg__grid line.is-axis {
-  stroke: rgba(214, 242, 255, 0.34);
-  stroke-dasharray: 5 5;
-}
-
-.anatomy-svg__frame {
-  fill: none;
-  stroke: rgba(214, 242, 255, 0.28);
-  stroke-width: 1;
-}
-
-.anatomy-svg__diag {
-  stroke: rgba(182, 224, 246, 0.12);
-  stroke-width: 1;
-  stroke-dasharray: 3 7;
-}
-
-.anatomy-svg__circle {
-  fill: none;
-  stroke: rgba(214, 242, 255, 0.22);
-  stroke-width: 1;
-}
-
-.anatomy-svg__circle.is-dashed {
-  stroke-dasharray: 4 6;
-}
-
-.anatomy-svg__wire {
-  fill: rgba(140, 210, 245, 0.03);
-  stroke: rgba(235, 248, 255, 0.82);
-  stroke-width: 1.25;
-}
-
-.anatomy-svg__dim {
-  stroke: rgba(182, 224, 246, 0.45);
-  stroke-width: 1;
-  stroke-dasharray: 4 5;
-}
-
-.anatomy-svg__measure {
-  stroke: rgba(235, 248, 255, 0.72);
-  stroke-width: 1;
-}
-
-.anatomy-svg__target {
-  fill: rgba(6, 14, 24, 0.55);
-  stroke: rgba(235, 248, 255, 0.85);
-  stroke-width: 1.1;
-}
-
-.anatomy-svg__dot {
-  fill: #ffffff;
-}
-
-.anatomy-svg__leader {
-  stroke: rgba(235, 248, 255, 0.68);
-  stroke-width: 1;
-}
-
-.anatomy-svg__text {
-  fill: #eef8ff;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 11px;
-  letter-spacing: 0.16em;
-}
-
-.anatomy-badge {
-  position: absolute;
-  top: 16px;
-  z-index: 3;
-  padding: 5px 10px;
-  background: rgba(4, 8, 14, 0.82);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(231, 238, 246, 0.22);
-  font-size: 10px;
-  letter-spacing: 0.2em;
-  color: rgba(247, 251, 255, 0.86);
-  pointer-events: none;
-}
-
-.anatomy-badge--left {
-  left: 16px;
-  border-color: rgba(168, 224, 248, 0.4);
-  color: #dff4ff;
-}
-
-.anatomy-badge--right {
-  right: 16px;
-}
-
-.anatomy-beam {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  z-index: 4;
-  width: 0;
-  pointer-events: none;
-  will-change: transform;
-}
-
-.anatomy-beam__glow {
-  position: absolute;
-  left: -28px;
-  top: 0;
-  bottom: 0;
-  width: 56px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(168, 228, 255, 0.18) 50%,
-    transparent 100%
-  );
-}
-
-.anatomy-beam__line {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: #f7fbff;
-  box-shadow: 0 0 14px rgba(180, 234, 255, 0.9);
-}
-
-.anatomy-beam__knob {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 10px;
-  border-radius: 999px;
-  background: rgba(5, 10, 16, 0.92);
-  border: 1px solid rgba(247, 251, 255, 0.78);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
-  color: #f7fbff;
-  font-size: 9px;
-}
-
-.anatomy-beam__knob i {
-  display: block;
-  width: 1px;
-  height: 12px;
-  background: rgba(247, 251, 255, 0.6);
-}
-
-.anatomy-beam__readout {
-  position: absolute;
-  left: 0;
-  bottom: 16px;
-  transform: translateX(-50%);
-  padding: 3px 8px;
-  background: rgba(5, 10, 16, 0.9);
-  border: 1px solid rgba(231, 238, 246, 0.3);
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  font-variant-numeric: tabular-nums;
-  color: #f7fbff;
-  white-space: nowrap;
-}
-
-.anatomy-foot {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 16px;
-}
-
-.anatomy-foot__tag {
-  display: block;
-  font-size: 10px;
-  letter-spacing: 0.2em;
-  color: rgba(168, 220, 236, 0.8);
-}
-
-.anatomy-foot__copy p {
-  margin: 5px 0 0;
-  font-size: 14px;
-  color: rgba(231, 238, 246, 0.8);
-}
-
-.anatomy-foot__actions {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
 .anatomy-stage:focus-visible {
   outline: 1px solid rgba(247, 251, 255, 0.55);
   outline-offset: 4px;
 }
 
-.anatomy-foot__hint {
+.anatomy-plate {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr) minmax(180px, 240px);
+  gap: 18px 36px;
+  align-items: start;
+}
+
+.anatomy-plate__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: rgba(231, 238, 246, 0.58);
+}
+
+.anatomy-plate__index {
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  color: rgba(247, 251, 255, 0.72);
+}
+
+.anatomy-plate__meta strong {
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 0.92;
+  color: #f7fbff;
+}
+
+.anatomy-plate__figure {
+  margin: 0;
+  min-width: 0;
+}
+
+.anatomy-plate__frame {
+  position: relative;
+  height: min(52vh, 520px);
+  overflow: hidden;
+  border: 1px solid rgba(231, 238, 246, 0.28);
+  background: #04070b;
+  cursor: grab;
+  touch-action: none;
+}
+
+.anatomy-plate__frame.is-dragging {
+  cursor: grabbing;
+}
+
+.anatomy-plate__frame img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  filter: contrast(1.04) brightness(0.98);
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+}
+
+.anatomy-finder {
+  position: absolute;
+  inset: 12px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.anatomy-finder i {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 1px solid rgba(247, 251, 255, 0.78);
+}
+
+.anatomy-finder i:nth-child(1) {
+  top: 0;
+  left: 0;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.anatomy-finder i:nth-child(2) {
+  top: 0;
+  right: 0;
+  border-left: 0;
+  border-bottom: 0;
+}
+
+.anatomy-finder i:nth-child(3) {
+  bottom: 0;
+  left: 0;
+  border-right: 0;
+  border-top: 0;
+}
+
+.anatomy-finder i:nth-child(4) {
+  right: 0;
+  bottom: 0;
+  border-left: 0;
+  border-top: 0;
+}
+
+.anatomy-rule {
+  position: relative;
+  margin-top: 10px;
+  touch-action: none;
+  cursor: ew-resize;
+}
+
+.anatomy-rule:focus-visible {
+  outline: 1px solid rgba(247, 251, 255, 0.55);
+  outline-offset: 4px;
+}
+
+.anatomy-rule__ticks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid rgba(231, 238, 246, 0.46);
+}
+
+.anatomy-rule__ticks i {
+  display: block;
+  height: 8px;
+  border-left: 1px solid rgba(231, 238, 246, 0.46);
+}
+
+.anatomy-rule__ticks i:last-child {
+  border-right: 1px solid rgba(231, 238, 246, 0.46);
+}
+
+.anatomy-rule__handle {
+  position: absolute;
+  top: -5px;
+  left: 0;
+  width: 1px;
+  height: 18px;
+  background: #f7fbff;
+  pointer-events: none;
+}
+
+.anatomy-rule__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: rgba(231, 238, 246, 0.5);
+}
+
+.anatomy-plate__figure figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.anatomy-plate__figure figcaption span {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: rgba(231, 238, 246, 0.62);
+}
+
+.anatomy-plate__figure figcaption p {
+  margin: 0;
+  max-width: 46em;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(231, 238, 246, 0.82);
+}
+
+.anatomy-plate__notes {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.anatomy-plate__notes li {
+  border-top: 1px solid rgba(231, 238, 246, 0.16);
+}
+
+.anatomy-plate__notes li:last-child {
+  border-bottom: 1px solid rgba(231, 238, 246, 0.16);
+}
+
+.anatomy-plate__notes button {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 12px 0;
+  text-align: left;
+  transition: color 0.2s ease;
+}
+
+.anatomy-plate__notes li.is-on {
+  border-top-color: rgba(247, 251, 255, 0.62);
+}
+
+.anatomy-plate__notes span {
   font-size: 10px;
   letter-spacing: 0.2em;
-  color: rgba(231, 238, 246, 0.45);
+  color: rgba(231, 238, 246, 0.46);
+}
+
+.anatomy-plate__notes p {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  color: rgba(247, 251, 255, 0.86);
+}
+
+.anatomy-plate__notes li.is-on span,
+.anatomy-plate__notes button:hover span {
+  color: rgba(247, 251, 255, 0.78);
 }
 
 @media (max-width: 860px) {
   .anatomy-stage {
     padding: 64px 22px 22px;
-    gap: 10px;
+    gap: 16px;
   }
 
-  .anatomy-viewport {
-    height: 54vh;
+  .anatomy-plate {
+    grid-template-columns: 1fr;
+    gap: 14px;
   }
 
-  .anatomy-foot__hint,
-  .anatomy-badge {
-    display: none;
+  .anatomy-plate__meta,
+  .anatomy-plate__notes {
+    padding-bottom: 0;
+  }
+
+  .anatomy-plate__frame {
+    height: 46vh;
   }
 
   .anatomy-tab strong {
