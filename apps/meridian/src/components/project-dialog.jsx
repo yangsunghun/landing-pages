@@ -68,17 +68,19 @@ export function ProjectDialog({ caseId, onClose, onSelectCase, onLocateGlobe }) 
         <div className="case-dialog__body">
           <div className="case-dialog__hero">
             <img src={item.image} alt={item.name} decoding="async" draggable="false" />
-            <div className="case-dialog__hero-tag">
-              <span>{item.scope}</span>
-              <strong>{item.year}</strong>
-            </div>
           </div>
 
           <div className="case-dialog__content">
             <div className="case-dialog__main">
-              <h2 id="case-dialog-title">{item.name}</h2>
-              <p className="case-dialog__lead">{item.summary}</p>
-              <p className="case-dialog__outcome">{item.outcome}</p>
+              <div className="case-dialog__titleblock">
+                <p className="case-dialog__meta">{item.year}</p>
+                <h2 id="case-dialog-title">{item.name}</h2>
+                <p className="case-dialog__scope">{item.scope}</p>
+              </div>
+              <div className="case-dialog__copy">
+                <p className="case-dialog__lead">{item.summary}</p>
+                <p className="case-dialog__outcome">{item.outcome}</p>
+              </div>
             </div>
 
             <dl className="case-dialog__metrics">

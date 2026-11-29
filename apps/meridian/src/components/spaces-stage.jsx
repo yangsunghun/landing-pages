@@ -19,6 +19,7 @@ export function SpacesStage({ progress, live = true, onOpenCase }) {
   const ringRefs = useRef([])
   const badgeRefs = useRef([])
 
+  const pressRef = useRef({ x: 0, y: 0, moved: false })
   const pointer = useRef({
     clientX: 0,
     clientY: 0,
@@ -180,7 +181,10 @@ export function SpacesStage({ progress, live = true, onOpenCase }) {
                 bladeRefs.current[index] = node
               }}
               className="spaces-blade"
+              role="button"
+              tabIndex={0}
               data-active={isActive ? 'true' : undefined}
+              onMouseDown={(event) => event.preventDefault()}
               onClick={(event) => {
                 if (!isActive) {
                   lastScrollProgress.current = progress
@@ -190,7 +194,20 @@ export function SpacesStage({ progress, live = true, onOpenCase }) {
                   pointer.current.seeded = false
                   setOverride(index)
                   wakeRef.current()
+                  return
                 }
+                if (pressRef.current.moved || !onOpenCase) return
+                onOpenCase(item.caseId)
+              }}
+              onKeyDown={(event) => {
+                if (event.key !== 'Enter' && event.key !== ' ') return
+                event.preventDefault()
+                if (!isActive) {
+                  lastScrollProgress.current = progress
+                  setOverride(index)
+                  return
+                }
+                onOpenCase?.(item.caseId)
               }}
               onPointerEnter={(event) => {
                 if (!isActive) return
@@ -200,6 +217,9 @@ export function SpacesStage({ progress, live = true, onOpenCase }) {
                 wakeRef.current()
               }}
               onPointerMove={(event) => {
+                const dx = event.clientX - pressRef.current.x
+                const dy = event.clientY - pressRef.current.y
+                if (dx * dx + dy * dy > 64) pressRef.current.moved = true
                 if (!isActive) return
                 pointer.current.clientX = event.clientX
                 pointer.current.clientY = event.clientY
@@ -213,8 +233,8 @@ export function SpacesStage({ progress, live = true, onOpenCase }) {
                 wakeRef.current()
               }}
               onPointerDown={(event) => {
+                pressRef.current = { x: event.clientX, y: event.clientY, moved: false }
                 if (!isActive || event.button !== 0) return
-                if (event.target.closest('button')) return
                 pointer.current.clientX = event.clientX
                 pointer.current.clientY = event.clientY
                 pointer.current.inside = true
@@ -292,25 +312,6 @@ export function SpacesStage({ progress, live = true, onOpenCase }) {
                     <h2>{item.name}</h2>
                     <p>{item.text}</p>
                   </div>
-                  {onOpenCase && (
-                    <button
-                      type="button"
-                      className="spaces-blade__open"
-                      tabIndex={isActive ? 0 : -1}
-                      onPointerEnter={() => {
-                        pointer.current.inside = false
-                        pointer.current.holding = false
-                        wakeRef.current()
-                      }}
-                      onClick={(event) => {
-                        event.stopPropagation()
-                        onOpenCase(item.caseId)
-                      }}
-                    >
-                      <span>OPEN CASE</span>
-                      <i aria-hidden="true">↗</i>
-                    </button>
-                  )}
                 </div>
               </div>
             </article>

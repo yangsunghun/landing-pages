@@ -150,6 +150,7 @@ export function AnatomyStage({ progress, live = true, onOpenCase }) {
   const readoutRef = useRef(null)
   const boundsRef = useRef({ left: 0, width: 1 })
   const wakeRef = useRef(() => {})
+  const pressRef = useRef({ x: 0, y: 0, moved: false })
 
   const stateRef = useRef({
     current: 0.5,
@@ -261,6 +262,30 @@ export function AnatomyStage({ progress, live = true, onOpenCase }) {
   return (
     <div
       className="anatomy-stage"
+      tabIndex={onOpenCase ? 0 : undefined}
+      onMouseDown={(event) => {
+        if (event.target.closest('button')) return
+        event.preventDefault()
+      }}
+      onPointerDown={(event) => {
+        pressRef.current = { x: event.clientX, y: event.clientY, moved: false }
+      }}
+      onPointerMove={(event) => {
+        const dx = event.clientX - pressRef.current.x
+        const dy = event.clientY - pressRef.current.y
+        if (dx * dx + dy * dy > 64) pressRef.current.moved = true
+      }}
+      onClick={(event) => {
+        if (!onOpenCase || pressRef.current.moved) return
+        if (event.target.closest('button')) return
+        onOpenCase(item.caseId)
+      }}
+      onKeyDown={(event) => {
+        if (!onOpenCase || event.target !== event.currentTarget) return
+        if (event.key !== 'Enter' && event.key !== ' ') return
+        event.preventDefault()
+        onOpenCase(item.caseId)
+      }}
       style={{
         opacity: 0.25 + stageAlpha * 0.75,
         transform: `translate3d(0, ${(1 - enter) * 20}px, 0)`,
@@ -398,16 +423,6 @@ export function AnatomyStage({ progress, live = true, onOpenCase }) {
 
         <div className="anatomy-foot__actions">
           <span className="anatomy-foot__hint">{copy.anatomyHint}</span>
-          {onOpenCase && (
-            <button
-              type="button"
-              className="anatomy-open"
-              onClick={() => onOpenCase(item.caseId)}
-            >
-              <span>OPEN CASE</span>
-              <i aria-hidden="true">↗</i>
-            </button>
-          )}
         </div>
       </footer>
     </div>

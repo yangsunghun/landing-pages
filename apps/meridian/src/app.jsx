@@ -105,17 +105,29 @@ export default function App() {
 
   useEffect(() => {
     const lenis = lenisRef.current
-    if (openCaseId) {
-      lenis?.stop()
-      document.documentElement.classList.add('is-modal-open')
-    } else {
-      if (!document.documentElement.classList.contains('is-intro-locked')) {
-        lenis?.start()
-      }
-      document.documentElement.classList.remove('is-modal-open')
+    const root = document.documentElement
+    if (!openCaseId) {
+      root.classList.remove('is-modal-open')
+      if (!root.classList.contains('is-intro-locked')) lenis?.start()
+      return undefined
     }
+
+    const y = window.scrollY
+    lenis?.stop()
+    root.classList.add('is-modal-open')
+    const pin = () => {
+      if (Math.abs(window.scrollY - y) > 0.5) window.scrollTo(0, y)
+    }
+    const onKey = (event) => {
+      if (![' ', 'PageUp', 'PageDown', 'Home', 'End'].includes(event.key)) return
+      if (event.target instanceof Element && event.target.closest('.case-dialog')) return
+      event.preventDefault()
+    }
+    window.addEventListener('scroll', pin)
+    window.addEventListener('keydown', onKey)
     return () => {
-      document.documentElement.classList.remove('is-modal-open')
+      window.removeEventListener('scroll', pin)
+      window.removeEventListener('keydown', onKey)
     }
   }, [openCaseId, lenisRef])
 
@@ -350,6 +362,7 @@ export default function App() {
               progress={play.local[1] ?? 0}
               live={sceneLive[1]}
               onSelectStep={goToPracticeStep}
+              onOpenCase={setOpenCaseId}
             />
           </div>
         </section>
@@ -457,6 +470,7 @@ export default function App() {
             data-region={region.id}
             role="button"
             tabIndex={play.armed ? 0 : -1}
+            onMouseDown={(event) => event.preventDefault()}
             onClick={() => {
               if (region.caseId) setOpenCaseId(region.caseId)
             }}
@@ -471,10 +485,6 @@ export default function App() {
             <p className="kicker">{region.kicker}</p>
             <h2>{region.title}</h2>
             <p className="body">{region.text}</p>
-            <span className="card__cta">
-              <span>OPEN CASE</span>
-              <i aria-hidden="true">↗</i>
-            </span>
           </article>
         ))}
       </div>

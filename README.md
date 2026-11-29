@@ -22,6 +22,8 @@ pnpm dev
 |------|------|----------|
 | 스타일 1·3 구체 텍스처 (`public/textures/world.jpg`) | [WebGL Globe](https://github.com/dataarts/webgl-globe) (Google Data Arts) | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) |
 | 스타일 2 해안·육지 (`coastline-110m.json`, `land-110m.json`) | [Natural Earth](https://www.naturalearthdata.com/) | 퍼블릭 도메인 |
+| 전문 영역 02 `PRODUCT` 배경 (`public/practice/product.jpg`) | [Alexander von Schulz on Unsplash](https://unsplash.com/photos/abstract-metallic-curves-with-dramatic-lighting-mOEkHRdjgFw) | [Unsplash License](https://unsplash.com/license) |
+| 전문 영역 03 `DIRECTION` 배경 (`public/practice/direction.jpg`) | [Declan Sun on Unsplash](https://unsplash.com/photos/geometric-shadow-cast-on-a-textured-wall-pBxhwTVYrgo) | [Unsplash License](https://unsplash.com/license) |
 | 공간 01 `CONCOURSE` (`public/projects/concourse.jpg`) | [Levin Kohrt on Unsplash](https://unsplash.com/photos/a-close-up-of-a-metal-structure-with-sky-in-the-background-h3cmUbxe_OQ) | [Unsplash License](https://unsplash.com/license) |
 | 공간 02 `PAVILION` (`public/projects/pavilion.jpg`) | [Matthieu Joannon on Unsplash](https://unsplash.com/photos/top-view-photography-of-spiral-staircase-W-KRXdgh_u0) | [Unsplash License](https://unsplash.com/license) |
 | 공간 03 `HORIZON` (`public/projects/horizon.jpg`) | [Yohann Libot on Unsplash](https://unsplash.com/photos/modern-skyscraper-viewed-from-below-with-geometric-patterns-3igqHQf2NGU) | [Unsplash License](https://unsplash.com/license) |

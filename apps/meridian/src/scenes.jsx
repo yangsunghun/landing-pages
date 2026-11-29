@@ -250,14 +250,40 @@ export function EnterScene({ progress, live = true, introBurst = 0 }) {
 
 const PLANE_MOUSE = [1.05, 0.68, 0.46]
 
-export function PracticeStage({ progress, live = true, onSelectStep }) {
-  const cursor = progress * (copy.practice.length - 1)
+export function PracticeStage({ progress, live = true, onSelectStep, onOpenCase }) {
+  const total = copy.practice.length
+  const cursor = progress * (total - 1)
   const dialValue = 180 + progress * 200
-  const focus = Math.min(copy.practice.length - 1, Math.max(0, Math.round(cursor)))
+  const focus = Math.min(total - 1, Math.max(0, Math.round(cursor)))
   const dialAnim = live && clamp01(1 - Math.abs(cursor))
 
   return (
     <div className="practice-stage">
+      <div className="practice-ambient" aria-hidden="true">
+        {copy.practice.map((item, index) => {
+          const delta = cursor - index
+          const near = 1 - clamp01(Math.abs(delta) / 0.92)
+          const fade = near * 0.44
+          return (
+            <div
+              key={item.name}
+              className="practice-ambient__frame"
+              style={{
+                opacity: fade.toFixed(3),
+                transform: `translate3d(calc(var(--px-smooth, var(--px, 0)) * -18px), calc(${(
+                  (index - cursor) *
+                  14
+                ).toFixed(2)}vh + var(--py-smooth, var(--py, 0)) * -12px), 0) scale(${(
+                  1.09 -
+                  near * 0.06
+                ).toFixed(3)})`,
+              }}
+            >
+              <img src={item.bgImage} alt="" decoding="async" draggable="false" />
+            </div>
+          )
+        })}
+      </div>
       <div className="depth" style={{ '--p': progress }}>
         {copy.practice.map((item, index) => {
           const delta = cursor - index
@@ -268,8 +294,9 @@ export function PracticeStage({ progress, live = true, onSelectStep }) {
               key={item.name}
               className="plane"
               style={{
-                opacity: clamp01(delta + 1.15) * (0.22 + near * 0.78),
-                transform: `translate3d(calc(var(--px-smooth, var(--px, 0)) * ${36 * factor}px), calc(var(--py-smooth, var(--py, 0)) * ${24 * factor}px), ${near * 80}px) translate3d(0, ${(index - cursor) * 72}vh, 0) rotateX(${delta * -18}deg)`,
+                opacity: clamp01(delta + 1.15) * (0.18 + near * 0.82),
+                pointerEvents: near > 0.55 ? 'auto' : 'none',
+                transform: `translate3d(calc(var(--px-smooth, var(--px, 0)) * ${36 * factor}px), calc(var(--py-smooth, var(--py, 0)) * ${24 * factor}px), ${near * 80}px) translate3d(0, ${(index - cursor) * 68}vh, 0) rotateX(${delta * -18}deg)`,
               }}
             >
               <div className="device">
@@ -305,15 +332,30 @@ export function PracticeStage({ progress, live = true, onSelectStep }) {
                   </div>
                 )}
               </div>
-              <div>
+              <div className="plane__copy">
+                <span className="plane__step">
+                  0{index + 1} / 0{total}
+                </span>
                 <h2>{item.name}</h2>
                 <p>{item.text}</p>
+                {onOpenCase && item.caseId && (
+                  <button
+                    type="button"
+                    className="plane__link"
+                    tabIndex={near > 0.55 ? 0 : -1}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => onOpenCase(item.caseId)}
+                  >
+                    <span>{item.caseLabel}</span>
+                    <i aria-hidden="true">↗</i>
+                  </button>
+                )}
               </div>
             </article>
           )
         })}
       </div>
-      <aside className="flow-rail" aria-label="Practice stages">
+      {/* <aside className="flow-rail" aria-label="Practice stages">
         {copy.practice.map((item, index) => {
           const active = focus === index
           const stacked = index < focus
@@ -331,7 +373,7 @@ export function PracticeStage({ progress, live = true, onSelectStep }) {
             </button>
           )
         })}
-      </aside>
+      </aside> */}
     </div>
   )
 }
@@ -341,6 +383,7 @@ export function WorkStage({ progress, live = true, onOpenCase }) {
   const [rate, setRate] = useState(1.084)
   const [peek, setPeek] = useState(null)
   const drag = useRef(null)
+  const scrubbed = useRef(false)
   const bars = useRef([])
   const cards = useRef([])
   const peekRef = useRef(null)
@@ -415,10 +458,12 @@ export function WorkStage({ progress, live = true, onOpenCase }) {
         const deck = event.currentTarget
         deck.setAttribute('data-lenis-prevent', '')
         drag.current = event.clientX
+        scrubbed.current = false
         syncPeek(null)
         const move = (next) => {
           if (drag.current == null) return
           const dx = next.clientX - drag.current
+          if (Math.abs(dx) > 4) scrubbed.current = true
           drag.current = next.clientX
           setShift((value) => Math.min(1.4, Math.max(-1.4, value - dx / 240)))
         }
@@ -449,6 +494,18 @@ export function WorkStage({ progress, live = true, onOpenCase }) {
               cards.current[index] = node
             }}
             className="deck-card"
+            role="button"
+            tabIndex={focus > 0.55 ? 0 : -1}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => {
+              if (scrubbed.current || !onOpenCase) return
+              onOpenCase(work.caseId)
+            }}
+            onKeyDown={(event) => {
+              if (!onOpenCase || (event.key !== 'Enter' && event.key !== ' ')) return
+              event.preventDefault()
+              onOpenCase(work.caseId)
+            }}
             style={{
               padding: slot.pad,
               zIndex: hovered ? 4 : Math.round(focus * 3),
@@ -492,24 +549,13 @@ export function WorkStage({ progress, live = true, onOpenCase }) {
                 <p>{work.text}</p>
                 <div className="deck-card__foot">
                   <span>{work.roles}</span>
-                  {onOpenCase && (
-                    <button
-                      type="button"
-                      className="deck-card__open"
-                      tabIndex={focus > 0.55 ? 0 : -1}
-                      onClick={() => onOpenCase(work.caseId)}
-                    >
-                      <span>OPEN CASE</span>
-                      <i aria-hidden="true">↗</i>
-                    </button>
-                  )}
                 </div>
               </div>
             </div>
           </article>
         )
       })}
-      <div className="deck-steps" role="group" aria-label="Featured works">
+      {/* <div className="deck-steps" role="group" aria-label="Featured works">
         {copy.works.map((work, index) => {
           const active = Math.round(cursor) === index
           return (
@@ -524,7 +570,7 @@ export function WorkStage({ progress, live = true, onOpenCase }) {
             </button>
           )
         })}
-      </div>
+      </div> */}
     </div>
   )
 }

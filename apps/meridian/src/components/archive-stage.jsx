@@ -227,6 +227,7 @@ export function ArchiveStage({ progress, live = true, onOpenCase }) {
               role="button"
               tabIndex={0}
               data-active={isCurrent ? 'true' : undefined}
+              onMouseDown={(event) => event.preventDefault()}
               onClick={() => {
                 syncHover(idx)
                 onOpenCase?.(item.caseId)
