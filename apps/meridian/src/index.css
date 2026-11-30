@@ -1083,6 +1083,95 @@ a.slot-btn:focus-visible .slot-btn__b {
   transform: translateX(0);
 }
 
+.scene-sticky > .outside {
+  position: absolute;
+  inset: 0;
+}
+
+.outside {
+  background: #000;
+  overflow: hidden;
+}
+
+.outside-field {
+  position: absolute;
+  left: 6vw;
+  right: 6vw;
+  top: 0;
+  height: 168%;
+}
+
+.outside-piece {
+  position: absolute;
+  cursor: pointer;
+}
+
+.outside-piece--vault {
+  left: 0;
+  top: 16%;
+  width: min(46%, 640px);
+}
+
+.outside-piece--horizon {
+  right: 0;
+  top: 4%;
+  width: min(34%, 460px);
+}
+
+.outside-piece--concourse {
+  left: 10%;
+  top: 78%;
+  width: min(38%, 520px);
+}
+
+.outside-piece--prism {
+  right: 2%;
+  top: 64%;
+  width: min(32%, 440px);
+}
+
+.outside-piece p {
+  margin: 0 0 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: rgba(238, 242, 247, 0.5);
+}
+
+.outside-piece h2 {
+  margin: 0 0 14px;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(28px, 3vw, 44px);
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  color: #f4f7fb;
+}
+
+.outside-piece__media {
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  background: #0b0d10;
+}
+
+.outside-piece--horizon .outside-piece__media,
+.outside-piece--prism .outside-piece__media {
+  aspect-ratio: 5 / 4;
+}
+
+.outside-piece img {
+  width: 100%;
+  height: 120%;
+  object-fit: cover;
+  display: block;
+  will-change: transform;
+}
+
+.outside-piece:focus-visible {
+  outline: 1px solid rgba(247, 251, 255, 0.55);
+  outline-offset: 6px;
+}
+
 .deck-hint {
   position: absolute;
   left: 8vw;

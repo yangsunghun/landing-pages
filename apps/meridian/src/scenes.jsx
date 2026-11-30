@@ -5,18 +5,14 @@ import { DotSpotlight } from './components/dot-spotlight'
 import { LineReveal } from './components/line-reveal'
 import { OdometerReadout } from './components/odometer-readout'
 import { DoorEraserCanvas } from './components/door-eraser-canvas'
-import { WorkMasthead } from './components/work-masthead'
-import { WORK_SLOTS } from './lib/editorial'
-import { smoothPointer } from './hooks/use-smooth-pointer'
+import { OutsideStage } from './components/outside-stage'
 import { clamp01, frameLoop, revealedByProgress } from './lib/motion'
 
 const LETTERS = copy.brand.split('')
 const DOTS = Array.from({ length: 22 }, (_, index) => index)
 const TICKS = Array.from({ length: 28 }, (_, index) => index)
 const CELLS = Array.from({ length: 16 }, (_, index) => index)
-const BARS = Array.from({ length: 18 }, (_, index) => index)
 const LANES = [0, 1, 2, 3, 4]
-const LEDGER_ROWS = [0, 1, 2, 3, 4]
 
 export function EnterScene({ progress, live = true, introBurst = 0 }) {
   const stageRef = useRef(null)
@@ -378,201 +374,8 @@ export function PracticeStage({ progress, live = true, onSelectStep, onOpenCase 
   )
 }
 
-export function WorkStage({ progress, live = true, onOpenCase }) {
-  const [shift, setShift] = useState(0)
-  const [rate, setRate] = useState(1.084)
-  const [peek, setPeek] = useState(null)
-  const drag = useRef(null)
-  const scrubbed = useRef(false)
-  const bars = useRef([])
-  const cards = useRef([])
-  const peekRef = useRef(null)
-  const scrollCursor = Math.min(2, Math.max(0, progress * 2 + shift))
-  const cursor = scrollCursor
-
-  const pickPeek = (clientX, clientY) => {
-    let best = null
-    let bestDist = Infinity
-    cards.current.forEach((node, index) => {
-      if (!node) return
-      const rect = node.getBoundingClientRect()
-      if (clientY < rect.top - 8 || clientY > rect.bottom + 8) return
-      const anchor = rect.left + rect.width * 0.32
-      const dist = Math.abs(clientX - anchor)
-      if (dist < bestDist) {
-        bestDist = dist
-        best = index
-      }
-    })
-    if (bestDist > 220) return null
-    return best
-  }
-
-  const syncPeek = (next) => {
-    if (peekRef.current === next) return
-    peekRef.current = next
-    setPeek(next)
-  }
-
-  useEffect(() => {
-    if (!live) return undefined
-    let lastRate = 0
-    let running = true
-    const loop = frameLoop(() => {
-      if (!running) return false
-      const px = smoothPointer.x
-      const py = smoothPointer.y
-      const now = performance.now()
-      const nextRate = 1.084 + px * 0.18 + Math.sin(now / 280) * 0.006
-      if (now - lastRate > 64) {
-        lastRate = now
-        setRate((value) => (Math.abs(value - nextRate) > 0.0002 ? nextRate : value))
-      }
-      bars.current.forEach((bar, index) => {
-        if (!bar) return
-        const wave = Math.abs(Math.sin(now / 220 + index * 0.55 + px * 2))
-        const height = 8 + wave * (18 + (py + 1) * 28)
-        bar.style.transform = `scaleY(${(height / 64).toFixed(3)})`
-      })
-      return true
-    })
-    loop.wake()
-    return () => {
-      running = false
-      loop.stop()
-    }
-  }, [live])
-
-  return (
-    <div
-      className="deck"
-      style={{ '--deck-p': progress }}
-      onPointerMove={(event) => {
-        if (drag.current != null) return
-        if (window.matchMedia('(hover: none)').matches) return
-        syncPeek(pickPeek(event.clientX, event.clientY))
-      }}
-      onPointerLeave={() => syncPeek(null)}
-      onPointerDown={(event) => {
-        if (event.target.closest('a, button')) return
-        const deck = event.currentTarget
-        deck.setAttribute('data-lenis-prevent', '')
-        drag.current = event.clientX
-        scrubbed.current = false
-        syncPeek(null)
-        const move = (next) => {
-          if (drag.current == null) return
-          const dx = next.clientX - drag.current
-          if (Math.abs(dx) > 4) scrubbed.current = true
-          drag.current = next.clientX
-          setShift((value) => Math.min(1.4, Math.max(-1.4, value - dx / 240)))
-        }
-        const up = () => {
-          drag.current = null
-          deck.removeAttribute('data-lenis-prevent')
-          window.removeEventListener('pointermove', move)
-          window.removeEventListener('pointerup', up)
-        }
-        window.addEventListener('pointermove', move)
-        window.addEventListener('pointerup', up)
-      }}
-    >
-      <WorkMasthead progress={progress} />
-      {copy.works.map((work, index) => {
-        const delta = index - cursor
-        const near = 1 - clamp01(Math.abs(delta))
-        const hovered = peek === index
-        const focus = Math.min(1, near + (hovered ? 0.38 : 0))
-        const scrubOuter = delta * 36
-        const scrubHeavy = delta * 28 * (1 + progress * 0.35)
-        const scrubInner = near * (4 + progress * 12)
-        const slot = WORK_SLOTS[index] ?? WORK_SLOTS[0]
-        return (
-          <article
-            key={work.name}
-            ref={(node) => {
-              cards.current[index] = node
-            }}
-            className="deck-card"
-            role="button"
-            tabIndex={focus > 0.55 ? 0 : -1}
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => {
-              if (scrubbed.current || !onOpenCase) return
-              onOpenCase(work.caseId)
-            }}
-            onKeyDown={(event) => {
-              if (!onOpenCase || (event.key !== 'Enter' && event.key !== ' ')) return
-              event.preventDefault()
-              onOpenCase(work.caseId)
-            }}
-            style={{
-              padding: slot.pad,
-              zIndex: hovered ? 4 : Math.round(focus * 3),
-              opacity: 0.28 + focus * 0.72,
-              transform: `translate3d(${scrubOuter}vw, -50%, ${near * 70}px) rotateY(${delta * -9}deg)`,
-            }}
-          >
-            <div className="deck-card__shell" style={{ transform: `translate3d(${scrubHeavy}px, 0, 0)` }}>
-              <div
-                className="deck-card__inner"
-                style={{
-                  transform: `translate3d(calc(var(--px-smooth, var(--px, 0)) * ${-scrubInner}px), calc(var(--py-smooth, var(--py, 0)) * ${scrubInner * 0.18}px), 0)`,
-                }}
-              >
-                {index === 0 && <OdometerReadout value={rate} animate={focus > 0.45} />}
-                {index === 1 && (
-                  <div className="bars" aria-hidden="true">
-                    {BARS.map((bar) => (
-                      <i
-                        key={bar}
-                        ref={(node) => {
-                          bars.current[bar] = node
-                        }}
-                      />
-                    ))}
-                  </div>
-                )}
-                {index === 2 && (
-                  <div className={focus > 0.72 ? 'ledger is-hot' : 'ledger'} aria-hidden="true">
-                    {LEDGER_ROWS.map((row) => (
-                      <i key={row} />
-                    ))}
-                  </div>
-                )}
-                <h2
-                  className="deck-title"
-                  style={{ letterSpacing: `${-0.06 + focus * 0.08}em`, transform: `scale(${0.94 + focus * 0.06})` }}
-                >
-                  {work.name}
-                </h2>
-                <p>{work.text}</p>
-                <div className="deck-card__foot">
-                  <span>{work.roles}</span>
-                </div>
-              </div>
-            </div>
-          </article>
-        )
-      })}
-      {/* <div className="deck-steps" role="group" aria-label="Featured works">
-        {copy.works.map((work, index) => {
-          const active = Math.round(cursor) === index
-          return (
-            <button
-              key={work.name}
-              type="button"
-              className={`deck-step${active ? ' is-on' : ''}`}
-              onClick={() => setShift(index - progress * 2)}
-            >
-              <span>0{index + 1}</span>
-              <strong>{work.name}</strong>
-            </button>
-          )
-        })}
-      </div> */}
-    </div>
-  )
+export function WorkStage({ progress, onOpenCase }) {
+  return <OutsideStage progress={progress} onOpenCase={onOpenCase} />
 }
 
 export function DoorScene({ progress, reveal = 0, live = true }) {

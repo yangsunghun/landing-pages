@@ -404,11 +404,7 @@ export default function App() {
           }}
         >
           <div className="scene-sticky">
-            <WorkStage
-              progress={play.local[4] ?? 0}
-              live={sceneLive[4]}
-              onOpenCase={setOpenCaseId}
-            />
+            <WorkStage progress={play.local[4] ?? 0} onOpenCase={setOpenCaseId} />
           </div>
         </section>
 

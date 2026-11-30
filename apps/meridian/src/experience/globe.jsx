@@ -380,7 +380,7 @@ function GlobeScene({ concept = 'graticule', armed = false, active = true }) {
       if (event.pointerType === 'mouse' && event.button !== 0) return
       if (
         event.target.closest?.(
-          'a, button, .card, .case-dialog-backdrop, .sheet, .chrome-right, .mark, .deck, .spaces-stage, .anatomy-stage, .archive-stage, .enter-stage, .practice-stage, .door',
+          'a, button, .card, .case-dialog-backdrop, .sheet, .chrome-right, .mark, .outside, .spaces-stage, .anatomy-stage, .archive-stage, .enter-stage, .practice-stage, .door',
         )
       )
         return
