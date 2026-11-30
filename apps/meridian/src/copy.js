@@ -62,6 +62,7 @@ export const copy = {
     },
   ],
   anatomyHeading: 'ANATOMY OF CRAFT',
+  anatomySub: 'MOVE TO CAST LIGHT · CLICK TO DROP LAMPS · ILLUMINATE PINS TO INSPECT',
   anatomy: [
     {
       caseId: 'vault',
@@ -75,9 +76,27 @@ export const copy = {
       image: '/archive/vault.jpg',
       mode: 'section',
       callouts: [
-        { id: 'A1', u: 0.48, v: 0.2, label: 'SOLAR APERTURE · 42°' },
-        { id: 'A2', u: 0.5, v: 0.5, label: 'CENTRAL VOID · 28.5M' },
-        { id: 'A3', u: 0.56, v: 0.66, label: 'ANODIZED SIGNAGE RAIL' },
+        {
+          id: 'A1',
+          u: 0.48,
+          v: 0.2,
+          label: 'SOLAR APERTURE · 42°',
+          detail: '9 inclined roof louvers pitched to filter zenith glare across the masonry well.',
+        },
+        {
+          id: 'A2',
+          u: 0.5,
+          v: 0.5,
+          label: 'CENTRAL VOID · 28.5M',
+          detail: 'Suspended steel tension column anchoring the vertical daylight shaft.',
+        },
+        {
+          id: 'A3',
+          u: 0.56,
+          v: 0.66,
+          label: 'ANODIZED SIGNAGE RAIL',
+          detail: 'Continuous 1,200mm perimeter datum carrying modular gallery signage.',
+        },
       ],
     },
     {
@@ -92,9 +111,27 @@ export const copy = {
       image: '/archive/pulse.jpg',
       mode: 'panel',
       callouts: [
-        { id: 'P1', u: 0.6, v: 0.12, label: 'OLED READOUT · 120HZ' },
-        { id: 'P2', u: 0.34, v: 0.28, label: 'STEPPED ATTENUATOR ARRAY' },
-        { id: 'P3', u: 0.72, v: 0.34, label: 'CV / GATE PATCH MATRIX' },
+        {
+          id: 'P1',
+          u: 0.6,
+          v: 0.12,
+          label: 'OLED READOUT · 120HZ',
+          detail: 'Zero-latency waveform scope synchronized with the internal dual-core DSP board.',
+        },
+        {
+          id: 'P2',
+          u: 0.34,
+          v: 0.28,
+          label: 'STEPPED ATTENUATOR ARRAY',
+          detail: 'Machined aluminum rotary encoders spaced to tactile Eurorack tolerances.',
+        },
+        {
+          id: 'P3',
+          u: 0.72,
+          v: 0.34,
+          label: 'CV / GATE PATCH MATRIX',
+          detail: '12-point modular patch bay routing clock, envelope, and filter modulation.',
+        },
       ],
     },
     {
@@ -109,9 +146,27 @@ export const copy = {
       image: '/projects/horizon.jpg',
       mode: 'facade',
       callouts: [
-        { id: 'F1', u: 0.4, v: 0.14, label: 'CROWN PARAPET · +138.0M' },
-        { id: 'F2', u: 0.7, v: 0.62, label: '6.2° CANTILEVER AXIS' },
-        { id: 'F3', u: 0.38, v: 0.4, label: 'MULLION PITCH · 1,500MM' },
+        {
+          id: 'F1',
+          u: 0.4,
+          v: 0.14,
+          label: 'CROWN PARAPET · +138.0M',
+          detail: 'Aerodynamic parapet frame and harbor beacon capping the inclined silhouette.',
+        },
+        {
+          id: 'F2',
+          u: 0.7,
+          v: 0.62,
+          label: '6.2° CANTILEVER AXIS',
+          detail: 'Stepped floor plates leaning outward around a plumb concrete shear core.',
+        },
+        {
+          id: 'F3',
+          u: 0.38,
+          v: 0.4,
+          label: 'MULLION PITCH · 1,500MM',
+          detail: 'Slanted steel exoskeleton skin with integrated low-power media louvers.',
+        },
       ],
     },
   ],
