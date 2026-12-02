@@ -25,7 +25,7 @@ function readLocale() {
   if (query === 'ko' || query === 'en') return query
   const stored = window.localStorage.getItem(STORAGE_KEY)
   if (stored === 'ko' || stored === 'en') return stored
-  return window.navigator.language?.toLowerCase().startsWith('ko') ? 'ko' : 'en'
+  return 'en'
 }
 
 const LocaleContext = createContext({
