@@ -6,13 +6,54 @@
 
 ```bash
 pnpm install
-pnpm dev       
-#본인이 쓰는 패키지매니저 알아서. 근데 루트 스크립트는 **pnpm** 기준이고, lockfile도 `pnpm-lock.yaml`입니다.
 ```
+
+| 목적 | 명령 | 설명 |
+|------|------|------|
+| 작품 하나만 개발 (HMR) | `pnpm dev` | Meridian만, `http://localhost:5173` |
+|  | `pnpm dev:roamingpick` | `http://localhost:5714/roamingpick/` |
+| **한 도메인·두 경로**로 로컬 확인 | `pnpm build:site` → `pnpm preview:site` | Cloudflare와 같은 **빌드 결과물**을 `http://localhost:4173` 에서 확인 |
+
+`pnpm dev`는 Vite 개발 서버라 **한 앱씩**만 뜹니다. `/` 와 `/roamingpick/` 을 **한 포트에서 같이** 보려면 반드시 빌드 후 `preview:site` 입니다.
+
+### 한 도메인에 두 작품 (배포)
+
+| 경로 | 작품 |
+|------|------|
+| `/` | Meridian |
+| `/roamingpick/` | 로밍픽 |
+
+```bash
+pnpm build:site      # dist/ + _redirects + serve.json
+pnpm preview:site    # dist/serve.json 기준, 4173 포트
+```
+
+- **Cloudflare Pages** (권장 설정)
+
+  | 항목 | 값 |
+  |------|-----|
+  | Build command | `pnpm build:site` |
+  | Build output directory | `dist` |
+  | Framework preset | None |
+  | `NODE_VERSION` (환경 변수, 선택) | `22` |
+
+  `pnpm-lock.yaml`이 있으면 pnpm으로 설치합니다.  
+  `/roamingpick/` 라우팅은 빌드 시 `dist/_redirects`에 넣습니다 (200 프록시). Meridian(`/`)은 루트 `404.html`이 없으면 Pages 기본 SPA 폴백을 씁니다.
+
+  CLI: `pnpm build:site` 후 `npx wrangler pages deploy dist` (루트 `wrangler.toml` 참고)
+
+- **Vercel**: 루트 `vercel.json`
+- **Netlify**: `dist/_redirects` (Cloudflare와 동일 파일)
 
 ## 작품
 
 - **Meridian** — `apps/meridian` (가상의 글로벌 브랜드·프로덕트·공간 스튜디오 랜딩)
+- **로밍픽** — `apps/roamingpick` (해외여행 eSIM 요금제 랜딩)
+
+
+```bash
+pnpm dev:roamingpick   # http://localhost:5714/roamingpick/
+```
 
 ## Meridian — 지도·텍스처·사진 출처
 

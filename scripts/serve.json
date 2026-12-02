@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/roamingpick", "destination": "/roamingpick/index.html" },
+    { "source": "/roamingpick/", "destination": "/roamingpick/index.html" },
+    { "source": "/roamingpick/**", "destination": "/roamingpick/index.html" }
+  ],
+  "trailingSlash": true
+}

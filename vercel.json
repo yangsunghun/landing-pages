@@ -1,0 +1,14 @@
+{
+  "buildCommand": "pnpm build:site",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/roamingpick",
+      "destination": "/roamingpick/index.html"
+    },
+    {
+      "source": "/roamingpick/:path*",
+      "destination": "/roamingpick/index.html"
+    }
+  ]
+}

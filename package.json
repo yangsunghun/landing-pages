@@ -3,9 +3,16 @@
   "private": true,
   "scripts": {
     "dev": "pnpm --filter @landing/meridian dev",
-    "build": "pnpm --filter @landing/meridian build",
+    "build": "pnpm build:site",
+    "build:site": "pnpm --filter @landing/meridian build && pnpm --filter @landing/roamingpick build && node scripts/write-deploy-files.mjs",
     "lint": "pnpm -r lint",
-    "preview": "pnpm --filter @landing/meridian preview",
-    "dev:meridian": "pnpm --filter @landing/meridian dev"
+    "preview": "pnpm preview:site",
+    "preview:site": "pnpm dlx serve@14 dist -l 4173",
+    "dev:meridian": "pnpm --filter @landing/meridian dev",
+    "dev:roamingpick": "pnpm --filter @landing/roamingpick dev",
+    "build:meridian": "pnpm --filter @landing/meridian build",
+    "build:roamingpick": "pnpm --filter @landing/roamingpick build",
+    "preview:meridian": "pnpm --filter @landing/meridian preview",
+    "preview:roamingpick": "pnpm --filter @landing/roamingpick preview"
   }
 }
