@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { copy } from '../copy'
+import { useCopy } from '../locale'
 import { clamp01, frameLoop, lerp } from '../lib/motion'
 
 const BASE_ZOOM = 1.48
@@ -8,6 +8,7 @@ const BASE_RADIUS = 92
 const HOLD_RADIUS = 122
 
 export function SpacesStage({ progress, live = true, onOpenCase }) {
+  const copy = useCopy()
   const total = copy.spaces.length
   const scrollSlot = Math.min(total - 1, Math.max(0, Math.floor(progress * total * 0.999)))
   const [override, setOverride] = useState(null)

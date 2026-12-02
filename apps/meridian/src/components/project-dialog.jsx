@@ -1,8 +1,9 @@
 import { useEffect } from 'react'
-import { copy } from '../copy'
+import { useCopy } from '../locale'
 import { SlotButton } from './slot-button'
 
 export function ProjectDialog({ caseId, onClose, onSelectCase, onLocateGlobe }) {
+  const copy = useCopy()
   const index = copy.cases.findIndex((item) => item.id === caseId)
   const item = index >= 0 ? copy.cases[index] : null
 
@@ -26,7 +27,7 @@ export function ProjectDialog({ caseId, onClose, onSelectCase, onLocateGlobe }) 
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [item, index, onClose, onSelectCase])
+  }, [item, index, onClose, onSelectCase, copy])
 
   if (!item) return null
 
@@ -59,8 +60,8 @@ export function ProjectDialog({ caseId, onClose, onSelectCase, onLocateGlobe }) 
           </div>
           <SlotButton
             className="case-dialog__close"
-            labelA="CLOSE [ESC]"
-            labelB="CLOSE"
+            labelA={copy.closeA}
+            labelB={copy.closeB}
             onClick={onClose}
           />
         </header>
@@ -117,7 +118,7 @@ export function ProjectDialog({ caseId, onClose, onSelectCase, onLocateGlobe }) 
             className="case-dialog__locate"
             onClick={() => onLocateGlobe(item)}
           >
-            <span>LOCATE ON GLOBE</span>
+            <span>{copy.locate}</span>
             <i aria-hidden="true">↗</i>
           </button>
         </footer>

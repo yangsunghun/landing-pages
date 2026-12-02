@@ -1,4 +1,4 @@
-import { copy } from '../copy'
+import { useCopy } from '../locale'
 import { clamp01, lerp } from '../lib/motion'
 
 const ORDER = ['vault', 'horizon', 'concourse', 'prism']
@@ -11,6 +11,7 @@ const MOTION = {
 }
 
 export function OutsideStage({ progress, onOpenCase }) {
+  const copy = useCopy()
   const pieces = ORDER.map((id) => copy.cases.find((item) => item.id === id)).filter(Boolean)
   const travel = clamp01(progress)
 

@@ -1,7 +1,8 @@
 import { CONCEPTS } from '../experience/concepts'
-import { copy } from '../copy'
+import { useCopy } from '../locale'
 
 export function ConceptTools({ concept, stylesOn, reveal, onSelect }) {
+  const copy = useCopy()
   return (
     <div
       className={`tools ${stylesOn ? 'is-revealed' : ''}`}
@@ -18,7 +19,7 @@ export function ConceptTools({ concept, stylesOn, reveal, onSelect }) {
             tabIndex={stylesOn ? 0 : -1}
             onClick={() => onSelect(item.id)}
           >
-            <span className="concept-btn__label">{item.label}</span>
+            <span className="concept-btn__label">{copy.styleLabels[item.id] ?? item.label}</span>
           </button>
         ))}
       </div>

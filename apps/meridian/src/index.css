@@ -123,6 +123,34 @@ html.theme-switching .card {
   gap: 10px;
 }
 
+.lang-switch {
+  display: flex;
+  gap: 8px;
+}
+
+.lang-switch button {
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  color: rgba(231, 238, 246, 0.46);
+}
+
+.lang-switch button.is-on {
+  color: #f7fbff;
+}
+
+html[lang='ko'] .practice-stage *,
+html[lang='ko'] .archive-stage *,
+html[lang='ko'] .spaces-stage *,
+html[lang='ko'] .anatomy-stage *,
+html[lang='ko'] .door *,
+html[lang='ko'] .globe-copy *,
+html[lang='ko'] .card *,
+html[lang='ko'] .case-dialog *,
+html[lang='ko'] .enter *,
+html[lang='ko'] .outside * {
+  letter-spacing: 0;
+}
+
 .scene-nav {
   display: flex;
   gap: 14px;
@@ -199,7 +227,7 @@ html.theme-switching .card {
   border: 1px solid rgba(231, 238, 246, 0.2);
   border-radius: 999px;
   letter-spacing: 0.14em;
-  font-size: 11px;
+  font-size: 13px;
   color: rgba(231, 238, 246, 0.5);
 }
 
@@ -323,7 +351,7 @@ html.chrome-on-dark .concepts .concept-btn {
 .flow-rail__index {
   display: block;
   margin-bottom: 4px;
-  font-size: 10px;
+  font-size: 13px;
   letter-spacing: 0.2em;
   color: rgba(231, 238, 246, 0.48);
 }
@@ -624,7 +652,7 @@ a.slot-btn:focus-visible .slot-btn__b {
   display: inline-flex;
   align-items: baseline;
   gap: 0.1em;
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.18em;
   font-variant-numeric: tabular-nums;
   color: rgba(231, 238, 246, 0.58);
@@ -705,7 +733,7 @@ a.slot-btn:focus-visible .slot-btn__b {
 .instrument-hint,
 .deck-hint {
   margin: 22px 0 0;
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.18em;
   color: rgba(231, 238, 246, 0.45);
 }
@@ -785,7 +813,7 @@ a.slot-btn:focus-visible .slot-btn__b {
 
 .plane__step {
   margin: 0 0 12px;
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.24em;
   font-variant-numeric: tabular-nums;
   color: rgba(231, 238, 246, 0.38);
@@ -814,7 +842,7 @@ a.slot-btn:focus-visible .slot-btn__b {
   gap: 7px;
   margin-top: 22px;
   padding: 0;
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.2em;
   color: rgba(231, 238, 246, 0.44);
   transition: color 0.25s ease;
@@ -1013,7 +1041,7 @@ a.slot-btn:focus-visible .slot-btn__b {
 .deck span {
   display: block;
   margin-top: 10px;
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: 0.14em;
   color: rgba(231, 238, 246, 0.5);
 }
@@ -1133,7 +1161,7 @@ a.slot-btn:focus-visible .slot-btn__b {
 .outside-piece p {
   margin: 0 0 8px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.14em;
   color: rgba(238, 242, 247, 0.5);
 }
@@ -1223,7 +1251,7 @@ a.slot-btn:focus-visible .slot-btn__b {
 
 .enter .instrument-hint {
   max-width: none;
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.18em;
   color: rgba(231, 238, 246, 0.45);
 }
@@ -1268,7 +1296,7 @@ a.slot-btn:focus-visible .slot-btn__b {
 .reel-copy span {
   display: block;
   margin-top: 8px;
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: 0.14em;
   color: rgba(231, 238, 246, 0.5);
 }
@@ -1318,7 +1346,7 @@ a.slot-btn:focus-visible .slot-btn__b {
 
 .label {
   margin: 0 0 8px;
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: 0.2em;
   color: var(--muted);
 }
@@ -1364,7 +1392,7 @@ a.slot-btn:focus-visible .slot-btn__b {
 }
 
 .roles {
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: 0.12em;
 }
 
@@ -1409,7 +1437,7 @@ a.slot-btn:focus-visible .slot-btn__b {
 .globe-copy p {
   margin: 12px 0 0;
   color: rgba(231, 238, 246, 0.62);
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.24em;
   line-height: 1.5;
   text-transform: uppercase;
@@ -1432,7 +1460,7 @@ html.is-turning .stage {
   align-items: flex-start;
   gap: 10px;
   margin: 48px 0 0;
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.28em;
   text-transform: uppercase;
   color: rgba(214, 240, 255, 0.82);
@@ -1488,7 +1516,7 @@ html.is-turning .stage {
 
 .card .kicker {
   margin: 0;
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.16em;
   color: rgba(168, 220, 236, 0.78);
 }
@@ -1549,7 +1577,7 @@ html.is-turning .stage {
 
 .loader span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .sr-only {
@@ -1592,7 +1620,7 @@ html.is-turning .stage {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.22em;
   color: rgba(231, 238, 246, 0.5);
 }
@@ -1724,7 +1752,7 @@ html.is-turning .stage {
   bottom: -24px;
   transform: translateX(-50%);
   padding: 2px 7px;
-  font-size: 10px;
+  font-size: 13px;
   letter-spacing: 0.16em;
   font-variant-numeric: tabular-nums;
   color: #f7fbff;
@@ -1766,7 +1794,7 @@ html.is-turning .stage {
 }
 
 .spaces-blade__spine span {
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.2em;
   color: rgba(231, 238, 246, 0.56);
 }
@@ -1805,7 +1833,7 @@ html.is-turning .stage {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.2em;
   color: rgba(231, 238, 246, 0.72);
 }
@@ -1867,7 +1895,7 @@ html.is-turning .stage {
   display: flex;
   align-items: baseline;
   gap: 10px;
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.22em;
   color: rgba(247, 251, 255, 0.82);
 }
@@ -1885,7 +1913,7 @@ html.is-turning .stage {
 
 .archive-filter {
   padding: 5px 11px;
-  font-size: 10px;
+  font-size: 13px;
   letter-spacing: 0.2em;
   color: rgba(231, 238, 246, 0.48);
   background: transparent;
@@ -1948,7 +1976,7 @@ html.is-turning .stage {
 }
 
 .archive-row__num {
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.18em;
   font-variant-numeric: tabular-nums;
   color: rgba(231, 238, 246, 0.52);
@@ -1979,7 +2007,7 @@ html.is-turning .stage {
   align-items: baseline;
   gap: 16px;
   justify-self: end;
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.16em;
   font-variant-numeric: tabular-nums;
 }
@@ -2041,7 +2069,7 @@ html.is-turning .stage {
   justify-content: space-between;
   align-items: center;
   padding: 9px 12px;
-  font-size: 10px;
+  font-size: 13px;
   letter-spacing: 0.2em;
   color: rgba(247, 251, 255, 0.8);
   background: rgba(6, 9, 13, 0.95);
@@ -2206,7 +2234,7 @@ html.is-turning .stage {
   }
 
   .card .body {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .globe-copy h2 {
@@ -2335,7 +2363,7 @@ html.is-turning .stage {
   border: 1px solid rgba(231, 238, 246, 0.16);
   background: rgba(8, 11, 16, 0.65);
   color: rgba(231, 238, 246, 0.48);
-  font-size: 10px;
+  font-size: 13px;
   letter-spacing: 0.18em;
   transition:
     color 0.25s ease,
@@ -2415,7 +2443,7 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.2em;
   color: rgba(231, 238, 246, 0.68);
 }
@@ -2427,7 +2455,7 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
 
 .case-dialog__close {
   padding: 4px 0;
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.18em;
   color: rgba(231, 238, 246, 0.62);
   transition: color 0.2s ease;
@@ -2494,7 +2522,7 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
 .case-dialog__scope {
   margin: 0;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 400;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -2548,7 +2576,7 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
 
 .case-dialog__metric dt {
   font-family: var(--sans);
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.08em;
   color: rgba(238, 242, 247, 0.46);
@@ -2582,7 +2610,7 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
 .case-dialog__step button {
   padding: 0;
   font-family: var(--sans);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
   letter-spacing: 0.04em;
   color: rgba(238, 242, 247, 0.56);
@@ -2603,7 +2631,7 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
   background: rgba(255, 255, 255, 0.04);
   color: #f9fbff;
   font-family: var(--sans);
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.05em;
   transition:
@@ -2725,7 +2753,7 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
   margin: 10px 0 0;
   color: rgba(238, 242, 247, 0.56);
   font-family: var(--sans);
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 400;
   letter-spacing: 0.08em;
   line-height: 1.5;
@@ -2822,7 +2850,7 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
   align-items: center;
   gap: 8px;
   font-family: var(--sans);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.03em;
   line-height: 1.3;
@@ -2831,7 +2859,7 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
 
 .light-pin__head strong {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.04em;
   color: rgba(182, 224, 244, 0.85);
@@ -2842,7 +2870,7 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
 }
 
 .light-pin__detail {
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 300;
   line-height: 1.5;
   color: rgba(238, 242, 247, 0.76);
@@ -2895,7 +2923,7 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
   border: 0;
   background: transparent;
   font-family: var(--sans);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 400;
   letter-spacing: 0.04em;
   color: rgba(238, 242, 247, 0.56);
@@ -2906,7 +2934,7 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
 
 .anatomy-model-btn span {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 13px;
   opacity: 0.65;
 }
 
@@ -2963,7 +2991,7 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
 
 .anatomy-dossier__row span {
   font-family: var(--sans);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 400;
   letter-spacing: 0.04em;
   color: rgba(238, 242, 247, 0.56);
@@ -2972,7 +3000,7 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
 .anatomy-dossier p {
   margin: 0;
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 13px;
   letter-spacing: 0.04em;
   color: rgba(238, 242, 247, 0.48);
 }
@@ -3003,7 +3031,7 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
   background: rgba(10, 14, 20, 0.68);
   backdrop-filter: blur(16px);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 13px;
   letter-spacing: 0.05em;
   color: rgba(238, 242, 247, 0.56);
 }
@@ -3040,7 +3068,7 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
   padding: 6px 12px;
   border-radius: 999px;
   font-family: var(--sans);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.04em;
   color: rgba(238, 242, 247, 0.56);
@@ -3092,12 +3120,12 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
   }
 
   .anatomy-copy p {
-    font-size: 9px;
+    font-size: 13px;
     letter-spacing: 0.16em;
   }
 
   .light-pin__head {
-    font-size: 9px;
+    font-size: 13px;
     letter-spacing: 0.1em;
   }
 
@@ -3175,7 +3203,7 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
 
 .globe-copy p {
   font-family: var(--sans);
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 400;
   letter-spacing: 0.08em;
 }
@@ -3193,7 +3221,7 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
 
 .card .kicker {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 13px;
   letter-spacing: 0.06em;
 }
 
@@ -3211,13 +3239,13 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
 
 .scene-nav .scene-tab {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.04em;
 }
 
 .concept-btn {
   font-family: var(--sans);
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.06em;
   border-radius: 999px;
@@ -3241,7 +3269,7 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
 
 .case-dialog__top {
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 13px;
   letter-spacing: 0.05em;
 }
 
@@ -3261,7 +3289,7 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
 
   .globe-copy p,
   .anatomy-copy p {
-    font-size: 10px;
+    font-size: 13px;
     letter-spacing: 0.06em;
   }
 }

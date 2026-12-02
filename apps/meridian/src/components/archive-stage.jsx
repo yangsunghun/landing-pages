@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { copy } from '../copy'
+import { useCopy } from '../locale'
 import { clamp01, frameLoop, lerp } from '../lib/motion'
 
 const CARD_W = 320
 const CARD_H = 224
 
 export function ArchiveStage({ progress, live = true, onOpenCase }) {
+  const copy = useCopy()
   const [filter, setFilter] = useState('ALL')
   const [hoverIndex, setHoverIndex] = useState(null)
 
@@ -20,7 +21,7 @@ export function ArchiveStage({ progress, live = true, onOpenCase }) {
       filter === 'ALL'
         ? copy.archive
         : copy.archive.filter((item) => item.category === filter),
-    [filter],
+    [filter, copy],
   )
 
   const scrollIndex = Math.min(
@@ -183,7 +184,7 @@ export function ArchiveStage({ progress, live = true, onOpenCase }) {
                   setFilter(cat)
                 }}
               >
-                {cat}
+                {copy.archiveFilterLabels[cat] ?? cat}
               </button>
             )
           })}

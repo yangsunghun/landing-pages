@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { copy } from '../copy'
+import { useCopy } from '../locale'
 import {
   LIGHT_TEMPS,
   buildSceneGeometry,
@@ -60,6 +60,7 @@ function drawDraftingReveal(ctx, geo, temp) {
 }
 
 export function AnatomyStage({ progress, live = true, onOpenCase }) {
+  const copy = useCopy()
   const items = copy.anatomy
   const [selected, setSelected] = useState(0)
   const [tempIndex, setTempIndex] = useState(0)

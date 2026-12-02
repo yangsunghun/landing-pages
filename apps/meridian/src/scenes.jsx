@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { copy } from './copy'
+import { useCopy } from './locale'
 import { BlueprintGrid } from './components/blueprint-grid'
 import { DotSpotlight } from './components/dot-spotlight'
 import { LineReveal } from './components/line-reveal'
@@ -15,6 +16,7 @@ const CELLS = Array.from({ length: 16 }, (_, index) => index)
 const LANES = [0, 1, 2, 3, 4]
 
 export function EnterScene({ progress, live = true, introBurst = 0 }) {
+  const copy = useCopy()
   const stageRef = useRef(null)
   const letterRefs = useRef([])
   const dotRefs = useRef([])
@@ -247,6 +249,7 @@ export function EnterScene({ progress, live = true, introBurst = 0 }) {
 const PLANE_MOUSE = [1.05, 0.68, 0.46]
 
 export function PracticeStage({ progress, live = true, onSelectStep, onOpenCase }) {
+  const copy = useCopy()
   const total = copy.practice.length
   const cursor = progress * (total - 1)
   const dialValue = 180 + progress * 200
@@ -379,6 +382,7 @@ export function WorkStage({ progress, onOpenCase }) {
 }
 
 export function DoorScene({ progress, reveal = 0, live = true }) {
+  const copy = useCopy()
   const [staticVeil, setStaticVeil] = useState(false)
   useEffect(() => {
     setStaticVeil(

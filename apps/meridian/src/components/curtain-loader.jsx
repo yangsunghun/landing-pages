@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { copy } from '../copy'
+import { useCopy } from '../locale'
 import { MeridianMark } from './meridian-mark'
 
 const STORAGE_KEY = 'meridian-curtain-seen'
 
 export function CurtainLoader() {
+  const copy = useCopy()
   const [phase, setPhase] = useState(() =>
     typeof sessionStorage !== 'undefined' && sessionStorage.getItem(STORAGE_KEY) ? 'done' : 'count',
   )

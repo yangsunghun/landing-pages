@@ -1,5 +1,3 @@
-import { copy } from '../copy'
-
 export const LOCK_Y = (-105 * Math.PI) / 180
 
 const PLACES = [
@@ -11,10 +9,7 @@ const PLACES = [
   { id: 'sydney', lat: -33.87, lng: 151.21 },
 ]
 
-export const REGIONS = PLACES.map((place, index) => ({
-  ...place,
-  ...copy.offices[index],
-}))
+export const REGIONS = PLACES.map((place) => ({ ...place }))
 
 export function anchorPosition(lat, lng, radius) {
   const phi = ((lng + 180) / 360) * Math.PI * 2

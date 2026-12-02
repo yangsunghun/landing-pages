@@ -6,7 +6,7 @@ import { bindPainter } from './experience/links'
 import { DEFAULT_CONCEPT } from './experience/concepts'
 import { REGIONS } from './experience/regions'
 import { dossierOpen, setTarget, subscribeJourney } from './experience/journey'
-import { copy } from './copy'
+import { LangSwitch, useCopy } from './locale'
 import { ConceptTools } from './components/concept-tools'
 import { CurtainLoader } from './components/curtain-loader'
 import { MeridianMark } from './components/meridian-mark'
@@ -26,6 +26,7 @@ import { SpacesStage } from './components/spaces-stage'
 import { DoorScene, EnterScene, PracticeStage, WorkStage } from './scenes'
 
 function Loader() {
+  const copy = useCopy()
   const { progress, active, total } = useProgress()
   const ready = total > 0 && !active && progress === 100
   if (ready) return null
@@ -78,6 +79,7 @@ function clamp01(value) {
 }
 
 export default function App() {
+  const copy = useCopy()
   const [journey, setJourney] = useState(0)
   const [concept, setConcept] = useState(DEFAULT_CONCEPT)
   const [play, setPlay] = useState({
@@ -330,6 +332,7 @@ export default function App() {
       </button>
 
       <div className="chrome-right">
+        <LangSwitch />
         <SceneNav labels={copy.scenes} active={play.active} onPick={goToScene} />
         <ConceptTools
           concept={concept}
@@ -459,30 +462,33 @@ export default function App() {
         style={{ opacity: play.reveal }}
         aria-hidden={play.reveal < 0.5}
       >
-        {REGIONS.map((region) => (
-          <article
-            key={region.id}
-            className="card"
-            data-region={region.id}
-            role="button"
-            tabIndex={play.armed ? 0 : -1}
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => {
-              if (region.caseId) setOpenCaseId(region.caseId)
-            }}
-            onKeyDown={(event) => {
-              if ((event.key === 'Enter' || event.key === ' ') && region.caseId) {
-                event.preventDefault()
-                setOpenCaseId(region.caseId)
-              }
-            }}
-          >
-            <i className="dot" />
-            <p className="kicker">{region.kicker}</p>
-            <h2>{region.title}</h2>
-            <p className="body">{region.text}</p>
-          </article>
-        ))}
+        {REGIONS.map((region, index) => {
+          const office = copy.offices[index]
+          return (
+            <article
+              key={region.id}
+              className="card"
+              data-region={region.id}
+              role="button"
+              tabIndex={play.armed ? 0 : -1}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                if (office?.caseId) setOpenCaseId(office.caseId)
+              }}
+              onKeyDown={(event) => {
+                if ((event.key === 'Enter' || event.key === ' ') && office?.caseId) {
+                  event.preventDefault()
+                  setOpenCaseId(office.caseId)
+                }
+              }}
+            >
+              <i className="dot" />
+              <p className="kicker">{office?.kicker}</p>
+              <h2>{office?.title}</h2>
+              <p className="body">{office?.text}</p>
+            </article>
+          )
+        })}
       </div>
 
       <ProjectDialog
