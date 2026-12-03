@@ -431,6 +431,13 @@ export function AnatomyStage({ progress, live = true, onOpenCase }) {
     wakeRef.current()
   }
 
+  const onPointerCancel = () => {
+    const st = stateRef.current
+    st.dragLamp = -1
+    st.inside = false
+    st.moved = 48
+  }
+
   const onPointerDown = (event) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return
     if (event.target.closest('button, .anatomy-dossier, .light-pin')) return
@@ -470,6 +477,12 @@ export function AnatomyStage({ progress, live = true, onOpenCase }) {
       return
     }
 
+    // A cancelled touch is the browser taking the gesture for scrolling.
+    if (st.moved > 12) {
+      st.moved = 0
+      return
+    }
+
     // Short-click empty darkroom -> drop a new pinned lamp (max 2 extra, replaces oldest if full)
     if (Math.hypot(x - st.downX, y - st.downY) < 10) {
       if (st.pinned.length >= MAX_LAMPS - 1) st.pinned.shift()
@@ -486,6 +499,7 @@ export function AnatomyStage({ progress, live = true, onOpenCase }) {
       onPointerMove={onPointerMove}
       onPointerDown={onPointerDown}
       onPointerUp={onPointerUp}
+      onPointerCancel={onPointerCancel}
       onPointerLeave={() => {
         stateRef.current.inside = false
         stateRef.current.dragLamp = -1
