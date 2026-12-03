@@ -90,12 +90,21 @@ export default function App() {
   })
   const [introBurst, setIntroBurst] = useState(0)
   const [openCaseId, setOpenCaseId] = useState(null)
+  const [globeDpr, setGlobeDpr] = useState(1.75)
   const field = useRef(null)
   const scenes = useRef([])
   const swapLock = useRef(false)
   const measureRef = useRef(() => {})
 
   const { scrollTo, lenisRef } = useLenisScroll(() => measureRef.current())
+
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 860px)')
+    const apply = () => setGlobeDpr(query.matches ? 1 : 1.75)
+    apply()
+    query.addEventListener('change', apply)
+    return () => query.removeEventListener('change', apply)
+  }, [])
   const sceneLive = useSceneInView(scenes)
   useHeaderOnDark(scenes)
   const smoothPointer = sceneLive.slice(0, 7).some(Boolean)
@@ -307,7 +316,7 @@ export default function App() {
           opacity: play.reveal,
         }}
         camera={{ fov: 30, near: 0.1, far: 160, position: [0, 1.15, 9.8] }}
-        dpr={[1, 1.75]}
+        dpr={[1, globeDpr]}
         gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
       >
         <color attach="background" args={['#000000']} />
@@ -464,6 +473,7 @@ export default function App() {
       >
         {REGIONS.map((region, index) => {
           const office = copy.offices[index]
+          const [city, category, year] = (office?.kicker ?? '').split(' · ')
           return (
             <article
               key={region.id}
@@ -483,7 +493,13 @@ export default function App() {
               }}
             >
               <i className="dot" />
-              <p className="kicker">{office?.kicker}</p>
+              <p className="card__meta">
+                <span>{city}</span>
+                <span>
+                  {category}
+                  {year ? ` · ${year}` : ''}
+                </span>
+              </p>
               <h2>{office?.title}</h2>
               <p className="body">{office?.text}</p>
             </article>

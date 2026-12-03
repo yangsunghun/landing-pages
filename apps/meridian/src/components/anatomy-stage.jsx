@@ -138,7 +138,8 @@ export function AnatomyStage({ progress, live = true, onOpenCase }) {
     const w = stage.clientWidth
     const h = stage.clientHeight
     if (!w || !h) return
-    const dpr = Math.min(2, window.devicePixelRatio || 1)
+    const small = window.matchMedia('(max-width: 860px)').matches
+    const dpr = small ? 1 : Math.min(2, window.devicePixelRatio || 1)
     canvas.width = Math.round(w * dpr)
     canvas.height = Math.round(h * dpr)
     const st = stateRef.current
@@ -202,12 +203,11 @@ export function AnatomyStage({ progress, live = true, onOpenCase }) {
     st.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let last = performance.now()
 
+    const canvas = canvasRef.current
+    const ctx = canvas?.getContext('2d', { alpha: false }) ?? null
+
     const loop = frameLoop(() => {
-      if (!st.live || !st.geo) return false
-      const canvas = canvasRef.current
-      if (!canvas) return false
-      const ctx = canvas.getContext('2d')
-      if (!ctx) return false
+      if (!st.live || !st.geo || !ctx) return false
 
       const now = performance.now()
       const dt = Math.min(0.05, (now - last) / 1000)
@@ -227,10 +227,9 @@ export function AnatomyStage({ progress, live = true, onOpenCase }) {
       } else if (st.inside && st.dragLamp < 0) {
         tx = st.pointerX
         ty = st.pointerY
-      } else if (!st.reduced) {
-        // Gentle architectural sun-arc drift when untouched
-        tx = geo.idle.cx + Math.cos(st.time * 0.42) * geo.idle.rx
-        ty = geo.idle.cy + Math.sin(st.time * 0.28) * geo.idle.ry
+      } else {
+        tx = geo.idle.cx
+        ty = geo.idle.cy
       }
 
       const follow = st.reduced ? 1 : 1 - Math.exp(-dt * 11)
@@ -261,11 +260,14 @@ export function AnatomyStage({ progress, live = true, onOpenCase }) {
       // 1. Render additive volumetric visibility cones + soft penumbra + revealed blueprint grid
       ctx.globalCompositeOperation = 'lighter'
 
-      const penumbraOffsets = [
-        [0, 0, 1.0],
-        [5.5, -3.5, 0.28],
-        [-5.5, 3.5, 0.28],
-      ]
+      const penumbraOffsets =
+        dpr > 1
+          ? [
+              [0, 0, 1.0],
+              [5.5, -3.5, 0.28],
+              [-5.5, 3.5, 0.28],
+            ]
+          : [[0, 0, 1]]
 
       lights.forEach((light) => {
         const mainPoly = computeVisibility(light.x, light.y, segments, endpoints)
@@ -379,6 +381,7 @@ export function AnatomyStage({ progress, live = true, onOpenCase }) {
       ctx.restore()
 
       // 5. Compute real raycast illumination for each architectural callout marker
+      let pinsMoving = false
       markers.forEach((m, idx) => {
         let best = 0
         for (let l = 0; l < lights.length; l += 1) {
@@ -390,17 +393,19 @@ export function AnatomyStage({ progress, live = true, onOpenCase }) {
           if (strength > best) best = strength
         }
         const targetLit = st.focusedPin === idx ? 1 : best
-        st.litSmooth[idx] = lerp(st.litSmooth[idx], targetLit, st.reduced ? 1 : 0.16)
+        const prev = st.litSmooth[idx]
+        const next = lerp(prev, targetLit, st.reduced ? 1 : 0.16)
+        st.litSmooth[idx] = next
+        if (Math.abs(next - targetLit) > 0.012) pinsMoving = true
         const node = pinRefs.current[idx]
-        if (node) {
-          const lit = st.litSmooth[idx]
-          node.style.setProperty('--lit', lit.toFixed(3))
-          node.dataset.lit = lit > 0.22 ? 'true' : 'false'
+        if (node && Math.abs(next - prev) > 0.008) {
+          node.style.setProperty('--lit', next.toFixed(3))
+          node.dataset.lit = next > 0.22 ? 'true' : 'false'
         }
       })
 
-      // Keep running while live (idle arc or smooth illumination settling)
-      return st.live
+      const lampSettled = Math.hypot(st.lx - tx, st.ly - ty) < 0.6
+      return !lampSettled || pinsMoving || st.dragLamp >= 0
     })
 
     wakeRef.current = () => loop.wake()

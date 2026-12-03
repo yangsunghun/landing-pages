@@ -367,7 +367,7 @@ html[data-concept='graticule'] .card {
   border-color: rgba(255, 255, 255, 0.22);
 }
 
-html[data-concept='graticule'] .card .kicker {
+html[data-concept='graticule'] .card__meta span:first-child {
   color: rgba(244, 247, 252, 0.86);
 }
 
@@ -375,13 +375,13 @@ html[data-concept='orbit'] .card {
   border-color: rgba(232, 206, 140, 0.34);
 }
 
-html[data-concept='orbit'] .card .kicker {
+html[data-concept='orbit'] .card__meta span:first-child {
   color: rgba(232, 206, 140, 0.92);
 }
 
 html[data-concept='orbit'] .card .dot {
   background: #f6edd4;
-  box-shadow: 0 0 10px rgba(232, 196, 120, 0.9);
+  box-shadow: 0 0 0 3px rgba(6, 8, 12, 0.9);
 }
 
 main {
@@ -1486,19 +1486,18 @@ html.is-turning .stage {
   position: absolute;
   left: 0;
   top: 0;
-  width: min(258px, 22vw);
-  padding: 16px 18px 14px;
-  color: #e9f6ff;
-  background: linear-gradient(180deg, rgba(8, 18, 28, 0.78), rgba(3, 8, 14, 0.56));
-  border: 1px solid rgba(176, 226, 242, 0.24);
-  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.34);
-  backdrop-filter: blur(16px);
+  width: min(228px, 24vw);
+  padding: 11px 14px 12px;
+  color: #eef2f7;
+  background: rgba(6, 8, 12, 0.9);
+  border: 1px solid rgba(238, 242, 247, 0.16);
+  border-radius: 12px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
   opacity: 0;
   pointer-events: none;
   transition:
     border-color 0.28s ease,
-    background 0.28s ease,
-    box-shadow 0.28s ease;
+    background 0.28s ease;
 }
 
 .field.is-ready .card[data-interactive='true'] {
@@ -1508,49 +1507,60 @@ html.is-turning .stage {
 
 .field.is-ready .card[data-interactive='true']:hover,
 .field.is-ready .card[data-interactive='true']:focus-visible {
-  border-color: rgba(247, 251, 255, 0.72);
-  background: linear-gradient(180deg, rgba(16, 28, 42, 0.9), rgba(8, 14, 22, 0.76));
-  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.56);
+  border-color: rgba(247, 251, 255, 0.55);
+  background: rgba(12, 16, 22, 0.96);
   outline: none;
 }
 
-.card .kicker {
+.card__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
   margin: 0;
-  font-size: 13px;
-  letter-spacing: 0.16em;
-  color: rgba(168, 220, 236, 0.78);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  color: rgba(238, 242, 247, 0.72);
+}
+
+.card__meta span:last-child {
+  color: rgba(238, 242, 247, 0.4);
+  text-align: right;
 }
 
 .card h2 {
-  margin: 6px 0 5px;
-  font-weight: 600;
-  font-size: 18px;
-  letter-spacing: -0.02em;
+  margin: 7px 0 4px;
+  font-weight: 500;
+  font-size: 20px;
+  letter-spacing: -0.04em;
+  line-height: 1;
 }
 
 .card .body {
   margin: 0;
-  font-size: 13px;
-  line-height: 1.55;
-  color: rgba(231, 238, 246, 0.74);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: rgba(231, 238, 246, 0.62);
 }
 
 .card .dot {
   position: absolute;
-  top: 22px;
-  width: 7px;
-  height: 7px;
+  top: 16px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
-  background: #f4feff;
-  box-shadow: 0 0 10px #9eefff;
+  background: #f4f7fb;
+  box-shadow: 0 0 0 3px rgba(6, 8, 12, 0.9);
 }
 
 .card[data-side='left'] {
-  transform-origin: calc(100% + 1px) 26px;
+  transform-origin: calc(100% + 1px) 18px;
 }
 
 .card[data-side='right'] {
-  transform-origin: -1px 26px;
+  transform-origin: -1px 18px;
 }
 
 .card[data-side='left'] .dot {
@@ -1719,7 +1729,7 @@ html.is-turning .stage {
   box-shadow:
     0 20px 48px rgba(0, 0, 0, 0.58),
     inset 0 0 22px rgba(255, 255, 255, 0.1);
-  will-change: transform, width, height, opacity;
+  will-change: transform, opacity;
 }
 
 .spaces-loupe-ring__svg {
@@ -2225,16 +2235,12 @@ html.is-turning .stage {
   }
 
   .card {
-    width: calc(50vw - 22px);
-    padding: 12px 12px 11px;
+    width: min(210px, 46vw);
+    padding: 10px 12px 11px;
   }
 
   .card h2 {
-    font-size: 16px;
-  }
-
-  .card .body {
-    font-size: 13px;
+    font-size: 18px;
   }
 
   .globe-copy h2 {
@@ -3209,26 +3215,8 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
   letter-spacing: 0.08em;
 }
 
-.card {
-  border-radius: 14px;
-  border-color: rgba(255, 255, 255, 0.14);
-}
-
 .card h2 {
-  font-size: 26px;
-  line-height: 1.05;
-  margin: 4px 0 6px;
-}
-
-.card .kicker {
-  font-family: var(--mono);
-  font-size: 13px;
-  letter-spacing: 0.06em;
-}
-
-.card .body {
-  font-weight: 300;
-  line-height: 1.56;
+  font-family: var(--display);
 }
 
 /* Refine top chrome, tabs, and technical metadata away from wide all-caps */
@@ -3332,8 +3320,7 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
     padding: 4px;
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(6, 8, 12, 0.82);
-    backdrop-filter: blur(16px);
+    background: rgba(6, 8, 12, 0.94);
   }
 
   .concept-btn {
@@ -3346,8 +3333,7 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
     padding: 6px 6px;
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(6, 8, 12, 0.82);
-    backdrop-filter: blur(16px);
+    background: rgba(6, 8, 12, 0.94);
   }
 
   .scene-nav .scene-tab {
@@ -3550,12 +3536,12 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
   }
 
   .card {
-    width: min(168px, 44vw);
-    padding: 10px 12px 10px;
+    width: min(210px, 52vw);
   }
 
-  .card h2 {
-    font-size: 16px;
+  .card__meta {
+    font-size: 9px;
+    letter-spacing: 0.04em;
   }
 
   .card .body {
@@ -3581,5 +3567,14 @@ html.lenis:not(.lenis-autoToggle).lenis-stopped {
 
   .case-dialog__foot {
     padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+
+  .light-pin__card,
+  .anatomy-models,
+  .anatomy-dossier,
+  .anatomy-modes,
+  .anatomy-pill,
+  .light-counter {
+    backdrop-filter: none;
   }
 }

@@ -33,6 +33,7 @@ export function ArchiveStage({ progress, live = true, onOpenCase }) {
   const activeIndex = safeHover ?? scrollIndex
   const activeItem = items[activeIndex] ?? items[0]
 
+  const layoutDirty = useRef(true)
   const motion = useRef({
     pointerIn: false,
     clientX: 0,
@@ -53,34 +54,47 @@ export function ArchiveStage({ progress, live = true, onOpenCase }) {
     const coarse = window.matchMedia('(hover: none)').matches
     if (reduced || coarse) return undefined
 
-    const loop = frameLoop(() => {
+    const box = { left: 0, top: 0, width: 0, height: 0, rowCenter: 0, valid: false }
+    const measure = () => {
       const host = stageRef.current
-      const floater = floaterRef.current
-      if (!host || !floater) return false
+      if (!host) {
+        box.valid = false
+        return
+      }
       const hostRect = host.getBoundingClientRect()
+      box.left = hostRect.left
+      box.top = hostRect.top
+      box.width = hostRect.width
+      box.height = hostRect.height
+      const row = rowRefs.current[activeIndexRef.current]
+      if (row) {
+        const rowRect = row.getBoundingClientRect()
+        box.rowCenter = rowRect.top - hostRect.top + rowRect.height * 0.5
+      }
+      box.valid = true
+    }
+
+    const loop = frameLoop(() => {
+      const floater = floaterRef.current
+      if (!floater) return false
+      if (!box.valid || layoutDirty.current) {
+        layoutDirty.current = false
+        measure()
+      }
+      if (!box.valid) return false
       const st = motion.current
-      let tx = hostRect.width * 0.64
-      let ty = hostRect.height * 0.5 - CARD_H * 0.5
+      let tx = box.width * 0.64
+      let ty = box.height * 0.5 - CARD_H * 0.5
 
       if (st.pointerIn) {
-        const rawX = st.clientX - hostRect.left + 34
-        const rawY = st.clientY - hostRect.top - CARD_H * 0.5
+        const rawX = st.clientX - box.left + 34
+        const rawY = st.clientY - box.top - CARD_H * 0.5
         const flipX =
-          rawX + CARD_W > hostRect.width - 24
-            ? st.clientX - hostRect.left - CARD_W - 34
-            : rawX
-        tx = Math.min(hostRect.width - CARD_W - 24, Math.max(24, flipX))
-        ty = Math.min(hostRect.height - CARD_H - 24, Math.max(64, rawY))
-      } else {
-        const activeRow = rowRefs.current[activeIndexRef.current]
-        if (activeRow) {
-          const rowRect = activeRow.getBoundingClientRect()
-          const rowCenter = rowRect.top - hostRect.top + rowRect.height * 0.5
-          ty = Math.min(
-            hostRect.height - CARD_H - 24,
-            Math.max(64, rowCenter - CARD_H * 0.5),
-          )
-        }
+          rawX + CARD_W > box.width - 24 ? st.clientX - box.left - CARD_W - 34 : rawX
+        tx = Math.min(box.width - CARD_W - 24, Math.max(24, flipX))
+        ty = Math.min(box.height - CARD_H - 24, Math.max(64, rawY))
+      } else if (box.rowCenter) {
+        ty = Math.min(box.height - CARD_H - 24, Math.max(64, box.rowCenter - CARD_H * 0.5))
       }
 
       const vx = tx - st.x
@@ -106,6 +120,7 @@ export function ArchiveStage({ progress, live = true, onOpenCase }) {
     })
 
     const onScroll = () => {
+      box.valid = false
       if (motion.current.pointerIn) loop.wake()
     }
 
@@ -120,6 +135,7 @@ export function ArchiveStage({ progress, live = true, onOpenCase }) {
   }, [live])
 
   useEffect(() => {
+    layoutDirty.current = true
     wakeRef.current()
   }, [activeIndex, items])
 

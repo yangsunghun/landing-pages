@@ -66,17 +66,33 @@ export function SpacesStage({ progress, live = true, onOpenCase }) {
       loop.wake()
     }
 
+    const box = { left: 0, top: 0, width: 0, height: 0, idx: -1, valid: false }
+    const measure = () => {
+      const host = bladeRefs.current[activeRef.current]
+      if (!host) {
+        box.valid = false
+        return
+      }
+      const rect = host.getBoundingClientRect()
+      box.left = rect.left
+      box.top = rect.top
+      box.width = rect.width
+      box.height = rect.height
+      box.idx = activeRef.current
+      box.valid = true
+    }
+
     const loop = frameLoop(() => {
       const idx = activeRef.current
       const st = pointer.current
-      const host = bladeRefs.current[idx]
       let tx = st.x
       let ty = st.y
 
-      if (host && st.inside) {
-        const rect = host.getBoundingClientRect()
-        tx = Math.min(rect.width, Math.max(0, st.clientX - rect.left))
-        ty = Math.min(rect.height, Math.max(0, st.clientY - rect.top))
+      if (st.inside && (!box.valid || box.idx !== idx)) measure()
+
+      if (box.valid && st.inside) {
+        tx = Math.min(box.width, Math.max(0, st.clientX - box.left))
+        ty = Math.min(box.height, Math.max(0, st.clientY - box.top))
         if (!st.seeded) {
           st.x = tx
           st.y = ty
@@ -138,6 +154,7 @@ export function SpacesStage({ progress, live = true, onOpenCase }) {
     })
 
     const onScroll = () => {
+      box.valid = false
       if (pointer.current.inside) loop.wake()
     }
 

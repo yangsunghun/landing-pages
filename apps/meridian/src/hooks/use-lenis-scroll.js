@@ -27,9 +27,14 @@ export function useLenisScroll(onScroll) {
       })
       lenisRef.current = lenis
 
+      let seen = Number.NaN
       const tick = (time) => {
         lenis.raf(time)
-        onScrollRef.current?.()
+        const y = lenis.actualScroll
+        if (y !== seen) {
+          seen = y
+          onScrollRef.current?.()
+        }
         frame = requestAnimationFrame(tick)
       }
       frame = requestAnimationFrame(tick)
